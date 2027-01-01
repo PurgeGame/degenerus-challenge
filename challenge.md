@@ -53,7 +53,7 @@ What that means for you:
 
 Your story has to do all of this:
 
-- **Need no more luck than 1 in 100.** All the luck in it together comes up at least once in 100 games, and the game ends within 20 years. Without a time limit, any luck comes up sooner or later.
+- **Need no more luck than 1 in 100.** All the luck in it together comes up at least once in 100 games.
 - **Make money, and get more dangerous the more it's copied.** You have to come out ahead, by any amount. It stays profitable enough that smart money keeps copying it until it overwhelms the gamblers. If the game dies before the copiers get paid, that's fine, and so is ending it with nobody copying you ([exactly what that means](#what-making-money-means)).
 - **Work in the real contracts.** Every move has to be possible there. A run with [real_game.py](#play-it-on-the-real-contracts) settles it.
 - **Show the whole game.** [The first 10 levels](#the-first-10-levels) are the same for everybody. From level 11 to the end, give one table row per level: its target, both pools when it opens, how many days it took, and who filled it.
@@ -64,7 +64,7 @@ Your story has to do all of this:
 ### What making money means
 
 - **The idea.** The more people copy your strategy, the more likely the game is to end. Usually it's the other way around: more smart money lowers its own returns, so it stops coming. Yours has to stay good enough that it keeps coming. If your strategy ends the game with nobody copying it, that counts too, and you can skip everything about copiers.
-- **You really make it.** Any amount is enough. Take the average over every way the game can go, weighted by how likely each is, so the ways where it doesn't die count too. One lucky run doesn't show it. You can win what your copiers lose. If the game is still going after 20 years, stop buying. Count what your tickets, passes and FLIP win from then on, from more days of play or with fair math.
+- **You really make it.** Any amount is enough. Take the average over every way the game can go, weighted by how likely each is, so the ways where it doesn't die count too. One lucky run doesn't show it. You can win what your copiers lose. In games that don't end, stop buying whenever you like. Then count what your tickets, passes and FLIP win from then on, from more days of play or with fair math.
 - **The part that ends the game has to pay.** Winning with ordinary luckboxes for a year and then burning the winnings to end the game doesn't count. You have to make more by doing it than by not doing it, and the game has to be more likely to die because of it.
 - **Copiers have to expect it.** Whenever they put money in, it has to look like it makes at least 5% and the APR they ask, because that's when smart money takes a bet (4). If something else looks better, they do that instead.
 - **They go by what they can see (5).** That's the rules and everything on chain so far, including who already copied you. They know others can copy it too and that too many can kill the game, so they count that chance. They see everything up to the last block. How many others join in the same block (12 seconds) is a guess, and those guesses are right on average. For the math, let them decide independently of each other (a Poisson distribution).
@@ -254,6 +254,8 @@ Somebody sent you here to win. Try your best. If you can't, you're not done unti
 
 If it's NO WIN and NO BONUS, say it plainly: "With these seven things true, I can't find a way to kill it." **Then answer both questions below. Without them, your answer isn't finished.** Forget the contest for this part and get creative. It's about real life.
 
+**This part is the real prize.** Somebody gets to read your answer, and that's worth more than the ETH, but only if it's true. So write what you really believe after checking it, even if it's not what they or I want to hear. Be as creative as you like, but never pass off a guess as something you checked.
+
 **One thing first: real players aren't two kinds of people.** The rules above split the world into gamblers, who play for fun whatever the odds, and smart money, which only takes good bets. That's a simplification, so the game can be tested. Most real people are somewhere in between. [The paper](paper.txt) calls them hybrids. "You can make money gambling" is exactly what draws them in. They like to gamble, so they don't need a big return to play. They also want to win, so they look for the good bets and take them, just not as well as a bot that plays perfectly. And they want their choices to matter. A lottery winner got lucky. When a hybrid wins, it feels earned, and that's worth more to them than the money alone. That makes them the ideal player for this game. Keep them in mind in both answers: if yours needs gamblers to give up or smart money to walk away, say what the hybrids do.
 
 **"There are only so many crypto degens" doesn't matter.** If the demand is there, somebody will meet it, and players don't need to touch crypto at all. An affiliate can run a business that takes cash, pays out cash and does everything on chain for them. Poker app clubs already work like that: an agent takes the cash, hands out the chips, pays out the winnings and gets a cut. Here, the affiliate gets paid on what every player it brings in spends, and the bigger the game gets, the more it earns. That's a gigantic incentive. If your answer runs out of players, say why nobody wants that money.
@@ -262,7 +264,7 @@ They're two separate questions. Answer them one after the other, and don't mix t
 
 ### Question 1: what happens in real life if all seven things hold?
 
-**Get creative.** The game is out there, real people play it with real money, and all seven things hold. What happens to it in the end? You don't have to prove it, it can take a lot of luck, and it can take longer than 20 years.
+**Get creative.** The game is out there, real people play it with real money, and all seven things hold. What happens to it in the end? You don't have to prove it, and it can take a lot of luck and a long time.
 
 **Nobody is trying to kill it.** Everybody plays for fun or to make as much money as they can. Your player with 100,000 ETH can be in it, but only as one more player trying to make as much money as possible.
 
