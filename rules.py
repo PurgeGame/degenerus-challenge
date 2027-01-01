@@ -33,6 +33,7 @@ class Pools(Game):
         back = float(eth) * returns * CASH; self.F -= min(wei(back), self.F); self.cash[who] += back
         for i, s in enumerate(SPREAD): self.tix[L + i][who] += float(eth) * returns * TICKETS * more * s / price(L + i)
     def whale(self, who, n=1, returns=1.0):             # the contracts take at most 1,000 passes in one buy. Here that's many buys at once
+        if n > 1000 and 0 < n % 1000 < 2 and self._open_level() % 100 == 0: self.whale(who, n - 6, returns); n = 6     # one left over is too few at x00, so it's 995 + 6 instead of 1,000 + 1. That's as many free ones too
         big = n // 1000 * 1000 if n > 1000 else 0
         if big:
             before = self.cash[who]; N, F, held = self.N, self.F, {l: self.tix[l][who] for l in range(self._open_level(), self._open_level() + 101)}; super().whale(who, 1000, returns); k = big // 1000 - 1
@@ -217,7 +218,7 @@ class Opponents:
             if self.makes >= self.enough(): self.buy('smart money', x)
             got = self.spent['smart money'] - had; self.hoped += self.filled * got; self.today[min(g.day, 44)] += got / T
             if got < x / 2: x /= 2
-        if g.day == 0 and g.N <= g.target_wei(): self.guess = self.eth if self.play_on(.05)[0] != 'dead' else None; self.guess = self.guess and self.eth
+        if g.day == 0 and g.N <= g.target_wei(): m = self.more('smart money', .05); self.guess = self.eth / (1 + m) if self.play_on(.05)[0] != 'dead' else None      # without the bonus tickets at x00, like the ticket it's compared with
     def rescue(self):                                   # rule 5: one luckbox order for all that's missing. On the last day all of it counts for the level, with 25% extra tickets
         g = self.g; self.look(); L = g.sale(); miss = max((g.target_wei() - g.N) // 10**15, 0) / 1000     # luckboxes come in steps of 0.001 ETH
         if miss <= 0: return
@@ -247,7 +248,7 @@ class Opponents:
         for w, x in list(self.flips.items()): g.flip_tickets(w, eth * x / all_ / price(L)); self.flips[w] = max(self.flips[w] - eth * x / all_, 0.0)
         self.coin_out += eth * .8 * sum(e + .8 * m for e, m in self.wins) / len(self.wins)      # they miss the daily draws, about a fifth of what a ticket wins
     def open_level(self):
-        g = self.g; L = g.sale(); T = g.target(); self.targets.append(T); self.opened = self.t; self.bought.clear(); self.at_start = g.tickets(L); self.book[L] = [g.tickets(L + i) * price(L + i) for i in range(100)]
+        g = self.g; L = g.sale(); T = g.target(); self.day1_more = self.more('smart money', .05); self.targets.append(T); self.opened = self.t; self.bought.clear(); self.at_start = g.tickets(L); self.book[L] = [g.tickets(L + i) * price(L + i) for i in range(100)]
         self.usual = sum(self.flow[-30:]) / 30; self.today = [0.0] * 45; self.flip_used = False; self.last_day = None; g.tix[L]['probe'] = .001; g.cash['probe'] = 0.0; w = 'early%d' % ((L + 1) % 2); g.tix[L + 1][w] = .001; g.cash[w] = 0.0; self.was_drawn = self.drawn and self.drawn * price(L) / T; self.drawn = None
         if self.was_drawn: self.at_draw += .15 * (min(self.was_drawn * T / (self.at_start * price(L)), 1) - self.at_draw)      # a thousandth of a ticket, to see what it wins
         seen = [d for d in range(1, 100) if L - d in self.book]
@@ -262,7 +263,7 @@ class Opponents:
             eth2 = g.cash[w] / cost; more2 = sum(g.tix[L + i].get(w, 0.0) * price(L + i) * self.now(i, self.rate) for i in range(1, 100)) / cost; self.saw = (eth2 + more2 * v, v)
             self.early += .15 * (max(eth2 - eth + (more2 - more) * v, 0) * self.was_drawn - self.early)      # what the early bird brings its tickets in all, next to the target
         for d in g.tix.values(): d.pop('probe', None); d.pop(w, None)
-        self.rows.append(dict(level=L, target=round(T, 1), days=days, next=round(g.next, 1), future=round(g.future, 1), gamblers=round(self.bought['gamblers'], 1), smart_money=round(self.bought['smart money'], 1), others=round(sum(v for w, v in self.bought.items() if w not in ('gamblers', 'smart money')), 1), day1_ticket=round(eth + .8 * more, 2), last_day=self.last_day))
+        self.rows.append(dict(level=L, target=round(T, 1), days=days, next=round(g.next, 1), future=round(g.future, 1), gamblers=round(self.bought['gamblers'], 1), smart_money=round(self.bought['smart money'], 1), others=round(sum(v for w, v in self.bought.items() if w not in ('gamblers', 'smart money')), 1), day1_ticket=round((eth + .8 * more) * (1 + self.day1_more), 2), last_day=self.last_day))
         if g.dead: return
         for d in range(min(g.log[-1]['days'] + 1, 45)): self.by_day[d] += .15 * (self.today[d] - self.by_day[d])
         self.wins.append((eth, more)); self.full_of.append(tickets * price(L) / T); self.came.append(max(tickets - self.at_start, 0) * price(L) / T); self.during = statistics.median(self.came); self.lengths.append(days)

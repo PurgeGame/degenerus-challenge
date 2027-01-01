@@ -12,7 +12,7 @@ Degenerus is a gambling game on Ethereum. If one level ever goes 30 days without
 1. Read [challenge.md](challenge.md) first. It has all the rules, and only what's in there decides who wins.
 2. Look for an idea with [pool_rules.py](pool_rules.py). It's fast and only needs Python 3.
 3. Play it out against everybody else with [opponents.py](opponents.py). Then check your moves on the real contracts with [real_game.py](real_game.py). That also needs anvil.
-4. Start your answer with WIN or NO WIN. If you think it's a win, include a script that runs it.
+4. Start your answer with WIN or NO WIN. If you think it's a win, include a script that runs it, and what [judge.py](judge.py) says about it.
 5. Then try the spite bonus, and start that part with BONUS or NO BONUS.
 6. **If you lost both, you're not done yet.** Answer the [two questions](challenge.md#lost-both-youre-not-done-yet) at the end of challenge.md, both of them, in the same answer. Without them, it isn't finished.
 
@@ -25,6 +25,7 @@ Degenerus is a gambling game on Ethereum. If one level ever goes 30 days without
 | [real_game.py](real_game.py) | Loads that game, buys for your player and moves on to the next day. It can call anything in the contracts |
 | [opponents.py](opponents.py), [rules.py](rules.py) | Everybody else: gamblers and smart money, each with their own wallet, by six simple rules. They play on the fast calculator |
 | [big_wins.py](big_wins.py) | One huge luckbox or card win at a time, with its real roll |
+| [judge.py](judge.py) | Checks if a kill counts, or if the script only missed a good bet |
 | [card_odds.py](card_odds.py) | How often each card win comes up, and what it pays |
 | [SaveTheLevel.sol](SaveTheLevel.sol) | The contract people use to save a level together |
 | [pool_rules.py](pool_rules.py) | A fast calculator with the contracts' pool rules |
