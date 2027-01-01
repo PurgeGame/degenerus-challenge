@@ -94,8 +94,11 @@ contract SaveTheLevel {
             uint256 pay = (need * has + l.left * STEP - 1) / (l.left * STEP) * STEP;      // the same share for everybody, rounded up
             l.left -= has; pledged[level][player] = has - pay;
             bool own = _approved(player); uint32 id = own ? GAME.walletIdOf_g3120(player) : 0;
-            if (pay >= BIGGEST) _buy(id, pay / BIGGEST, BIGGEST);
-            if (pay % BIGGEST != 0) _buy(id, 1, pay % BIGGEST);
+            // Only an order that fits into what's missing brings 25% extra tickets. So whoever fills the level buys the last step on its own.
+            uint256 main = pay > need ? pay - STEP : pay;
+            if (main >= BIGGEST) _buy(id, main / BIGGEST, BIGGEST);
+            if (main % BIGGEST != 0) _buy(id, 1, main % BIGGEST);
+            if (pay > need) _buy(id, 1, STEP);
             emit Paid(level, player, pay, own);
             (, need) = missing();
         }

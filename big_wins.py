@@ -69,7 +69,9 @@ def crowd(p, who, eth, bets=1000, r=None, score=None, wallets=1):
         u -= q
         if u < 0: break
     high = [(k, q) for k, q in ODDS.items() if k[0] >= 7]; all_ = [(S, W)] * bets if S < 7 or score else r.choices([k for k, _ in high], [q for _, q in high], k=bets)
-    won = [[x * one for x in parts(a, b, good)] for a, b in all_]; pay = sum(e for e, _ in won); left = min(1, .2 * g.future / pay) if pay else 0; sizes = [(b + e * (1 - left), e * left) for e, b in won]; pay *= left; b = sum(x for x, _ in sizes)
+    won = [[x * one for x in parts(a, b, good)] for a, b in all_]; left = .2 * g.future; sizes = []      # one after the other: every win gets at most half of what's left of the fifth
+    for e, b in won: x = min(e, left / 2); left -= x; sizes.append((b + e - x, x))
+    pay = sum(x for _, x in sizes); b = sum(x for x, _ in sizes)
     g.F -= round(pay * ETH); g.cash[who] += pay; got = {}; flip = .0426 * b * (S >= 5)
     if b / bets > .01:
         ret = p.returns(who, b, wallets); p.boxed[who, g.sale()] += b
