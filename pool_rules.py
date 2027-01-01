@@ -1,5 +1,5 @@
 """The pool rules of Degenerus, the way the contracts do them: whole wei, rounded down, in the contracts' order, with real random rolls.
-Read from commit ab461c458 of github.com/PurgeGame/degenerus-protocol, file and line beside each rule (paths under contracts/).
+Read from commit 26046c199 of github.com/PurgeGame/degenerus-protocol, file and line beside each rule (paths under contracts/).
 
     from pool_rules import Game, first_ten
     g, rows = first_ten()      # where everybody starts: level 11 of a real game is on sale. first_ten(1) for other luck from here
@@ -30,7 +30,7 @@ HALF_PASS = 2250 * 10**15                       # storage/DegenerusGameStorage.s
 TIMEOUT_DAYS = 30                               # storage/DegenerusGameStorage.sol:253
 YIELD_APR = 0.025                               # an assumption: what the game's stETH earns
 BOX_ETH_BACK = 0.0375                           # average share of a luckbox's price that comes back as ETH out of the futurepool: 1 box in 20 is
-                                                # one ETH card spin (LootboxModule.sol:1055-1077); about 45% of its stake is paid in ETH (300,000 simulated spins)
+                                                # one ETH card spin (LootboxModule.sol:1119-1143); about 45% of its stake is paid in ETH (300,000 simulated spins)
 
 def price_wei(level):                           # libraries/PriceLookupLib.sol:45-64
     if level < 5: return ETH // 100
@@ -67,7 +67,7 @@ def skim_take(N, F, k, level, last, add, a, b):  # ...AdvanceModule.sol:664-737;
         take += (a % (2 * half + 1) + b % (2 * half + 1)) // 2 - half
     return min(take, N * 8000 // 10000)
 
-def baf_parts(pool):                            # modules/DegenerusGameJackpotDrawModule.sol:577-712: how much of a BAF is paid as ETH, whale passes and tickets. Only the ETH leaves the futurepool
+def baf_parts(pool):                            # modules/DegenerusGameJackpotDrawModule.sol:578-713: how much of a BAF is paid as ETH, whale passes and tickets. Only the ETH leaves the futurepool
     rounds, step, big = 48, 500 * ETH, pool // 20
     while pool >= step and rounds < 48 * 32: rounds *= 2; step *= 4
     def term(a, eth):
@@ -195,8 +195,8 @@ class Game:
     def buy(self, who, eth, bonus=0.0):         # modules/GamePurchase.sol:87: tickets, 90% next
         w = wei(eth); self._pay_in(who, eth, w - w * 1000 // 10000)
         self.tix[self._ticket_level()][who] += float(eth) / price(self._ticket_level()) * (1 + bonus)
-    def _ticket_level(self): return self.sale()     # storage/DegenerusGameStorage.sol:2865: between a level's jackpot days you still buy its tickets; the ETH already goes to the next level
-    def _open_level(self): return self.sale() + (1 if self.jackpot is not None else 0)    # where passes start (WhaleModule.sol:273, 604, 1136)
+    def _ticket_level(self): return self.sale()     # storage/DegenerusGameStorage.sol:2903: between a level's jackpot days you still buy its tickets; the ETH already goes to the next level
+    def _open_level(self): return self.sale() + (1 if self.jackpot is not None else 0)    # where passes start (WhaleModule.sol:276, 607, 1139)
     def flip_tickets(self, who, n):             # modules/GamePurchase.sol:334-365: 1,000 FLIP a ticket, only for a level that's full, and at x00 not once its jackpots begin
         assert (self.full or self.N > self.target_wei()) if self.jackpot is None else self.sale() % 100, "FLIP buys no tickets now"
         self.tix[self.sale()][who] += n
@@ -209,20 +209,20 @@ class Game:
         self._pay_in(who, eth, to_next)
         self._open(who, eth, returns, float(box_eth or min(float(eth), 2000)), 1.25 if fits else 1.0, self.sale() + (1 if self.full or self.jackpot is not None else 0))      # bought after the level is full: opened once its jackpots have begun, so tickets start one level later (GameAfkingModule.sol:972)
     def _open(self, who, eth, returns, size, more, L):
-        boons = min(size * returns * 0.10, 0.315) / size      # LootboxModule.sol:247-248
+        boons = min(size * returns * 0.10, 0.315) / size      # LootboxModule.sol:250-251
         main = float(eth) * (returns - boons)
         back = main * BOX_ETH_BACK / 0.9; self.F -= min(wei(back), self.F); self.cash[who] += back
         budget = main * 0.40 * 1.9678 * 0.941 * (more + 0.048)      # LootboxModule.sol: 40% of boxes give tickets; the ETH card spin pays about half its wins in luckboxes, which give 4.8% more
-        for i in range(51):
-            self.tix[L + i][who] += budget * (0.8 * 0.875 / 5 if i < 5 else 0.2 * 1.5 / 46) / price(L + i)
-    def ten_level_pass(self, who, n=1, returns=1.0):      # modules/DegenerusGameWhaleModule.sol:574-714; on sale while levels 1-3, x0 (not x00) and x1 fill, and in the jackpots of 1, 2, x0 (not x00) and x9 (not x99). Brings a luckbox worth 10% of the price
+        for i in range(99):                                         # 75% for this level or the nine after it, at 0.875x, and 25% for the 89 after those, at 1.375x
+            self.tix[L + i][who] += budget * (0.75 * 0.875 / 10 if i < 10 else 0.25 * 1.375 / 89) / price(L + i)
+    def ten_level_pass(self, who, n=1, returns=1.0):      # modules/DegenerusGameWhaleModule.sol:577-717; on sale while levels 1-3, x0 (not x00) and x1 fill, and in the jackpots of 1, 2, x0 (not x00) and x9 (not x99). Brings a luckbox worth 10% of the price
         L = self._open_level(); assert L <= 3 or L % 10 == 1 and (L % 100 != 1 or self.jackpot is None) or L % 10 == 0 and L % 100, "no ten-level passes now"
         base = sum(price_wei(L + i) for i in range(10)); cost = ETH * 24 // 100 if L <= 3 else base
         w = cost * n; self._pay_in(who, Decimal(w) / ETH, w - w * (7000 if L == 1 else 9000) // 10000)
         for i in range(10): self.tix[L + i][who] += n
         self.tix[L][who] += (cost - base) / price_wei(L) * n
         self._open(who, w / ETH / 10, returns, cost / ETH / 10, 1.0, L)
-    def whale(self, who, n=1, returns=1.0):     # ...WhaleModule.sol:269-508: 2.4 ETH while it starts at level 1-4, then 4; every five bring a sixth; brings luckboxes worth 10% of the price
+    def whale(self, who, n=1, returns=1.0):     # ...WhaleModule.sol:272-511: 2.4 ETH while it starts at level 1-4, then 4; every five bring a sixth; brings luckboxes worth 10% of the price
         L = self._open_level(); assert (2 if L % 100 == 0 else 1) <= n <= 1000, "1 to 1,000 passes a buy, at least 2 at x00"
         w = (24 * ETH // 10 if L <= 4 else 4 * ETH) * n
         self._pay_in(who, Decimal(w) / ETH, w * (3000 if L == 1 else 500) // 10000)
@@ -255,7 +255,7 @@ class Game:
             self.full = self.one_day = True
             return self._finish(1)
         if self.full: return self._finish(self.day - 1)                        # one more day of buying after the level is full
-        if self.day > self._days() and self.N <= self.target_wei():            # storage/DegenerusGameStorage.sol:3341-3361
+        if self.day > self._days() and self.N <= self.target_wei():            # storage/DegenerusGameStorage.sol:3379-3399
             n = self.tickets(); won = ending_paid(n); pot = self.N + self.F + self.C + self.A + wei(self.earned)
             self.dead = True; self.end = dict(level=L, pot=pot / ETH, tickets=n, pays=pot / ETH * won / (n * price(L)) if n else None)
             self._cash(L, pot * won); self.cash['vault, sDGNRS and charity'] += pot * (1 - won) / ETH; self.N = self.F = self.C = self.A = 0; self.earned = 0.0
@@ -283,7 +283,7 @@ class Game:
         self._cash(L, baf_out, self.flip_prizes)
         if baf:
             half, near = baf_parts(baf)[1:]; self._passes(L, half, self.flip_prizes); first = L + self.one_day
-            for h, s in (self.flip_prizes or self._shares(L)).items():         # smaller prizes are tickets: 30% this level (the next one in a one-day jackpot), 65% the four after it, 5% the 46 after those (JackpotDrawModule.sol:752-772)
+            for h, s in (self.flip_prizes or self._shares(L)).items():         # smaller prizes are tickets: 30% this level (the next one in a one-day jackpot), 65% the four after it, 5% the 46 after those (JackpotDrawModule.sol:753-773)
                 for i in range(51): self.tix[first + i][h] += near / ETH * s * (0.30 if i == 0 else 0.65 / 4 if i < 5 else 0.05 / 46) / price(first + i)
         self.log.append(dict(level=L, days=k, took=took / ETH, skim=take / took, baf=baf / ETH, decimator=self.dec_pool / ETH, jackpot=self.C / ETH))
         self.jackpot = 0
@@ -321,13 +321,13 @@ class Game:
 def first_ten(seed=0):
     """Where everybody starts: a real game, played on the contracts from Degenesis to the end of level 10 (real_game.py loads the same one). Returns (g, rows): level 11 is on sale in g,
     and rows is the table in challenge.md. Another seed is other luck from here on."""
-    g = Game(level=10, next=162.195, future=682.294, reserve=21.377, target=199.407, seed=seed)
-    owned = {12: (1522, 5, 3), 13: (1100, 3, 2), 14: (514, 0, 3), 15: (188, 0, 2), 16: (307, 0, 2), 17: (425, 8, 3), 18: (160, 3, 2), 19: (90, 1, 2), 20: (128, 0, 2), 21: (238, 0, 2), 22: (118, 0, 2), 23: (199, 0, 2), 24: (265, 0, 2), 25: (122, 0, 2), 26: (97, 0, 2), 27: (434, 0, 3), 28: (90, 0, 3), 29: (137, 0, 2), 30: (173, 0, 2), 31: (104, 0, 2), 32: (93, 4, 4), 33: (151, 2, 2), 34: (93, 2, 2), 35: (132, 4, 2), 36: (100, 0, 2), 37: (95, 0, 2), 38: (127, 0, 4), 39: (90, 0, 2), 40: (202, 0, 2), 41: (90, 0, 2), 42: (143, 0, 2), 43: (121, 0, 4), 44: (113, 0, 2), 45: (90, 0, 2), 46: (90, 1, 2), 47: (175, 1, 2), 48: (90, 0, 2), 49: (93, 0, 2), 50: (90, 0, 2), 51: (98, 1, 2), 52: (90, 1, 5), 53: (90, 0, 2), 54: (90, 0, 2), 55: (119, 0, 2), 56: (128, 0, 2), 57: (149, 0, 2), 58: (90, 0, 2), 59: (90, 0, 2), 60: (99, 0, 2), 61: (90, 0, 2), 62: (90, 0, 2), 63: (90, 0, 2), 64: (90, 0, 2), 65: (90, 0, 2), 66: (90, 0, 2), 67: (90, 0, 2), 68: (90, 0, 2), 69: (90, 0, 2), 70: (90, 0, 2), 71: (90, 0, 2), 72: (90, 0, 2), 73: (90, 0, 2), 74: (90, 0, 2), 75: (90, 0, 2), 76: (90, 0, 2), 77: (90, 0, 2), 78: (90, 0, 2), 79: (90, 0, 2), 80: (90, 0, 2), 81: (90, 0, 2), 82: (90, 0, 2), 83: (90, 0, 2), 84: (90, 0, 2), 85: (90, 0, 2), 86: (90, 0, 2), 87: (90, 0, 2), 88: (90, 0, 2), 89: (90, 0, 2), 90: (90, 0, 2), 91: (90, 0, 2), 92: (90, 0, 2), 93: (90, 0, 2), 94: (90, 0, 2), 95: (90, 0, 2), 96: (90, 0, 2), 97: (90, 0, 2), 98: (90, 0, 2), 99: (90, 0, 2), 100: (90, 0, 2), 101: (69, 0, 2), 102: (57, 0, 2), 103: (48, 0, 2), 104: (39, 0, 2), 105: (33, 0, 2), 106: (24, 0, 2), 107: (18, 0, 2), 108: (12, 0, 2), 109: (6, 0, 2), 110: (0, 0, 2)}      # tickets already owned: smart money, gamblers, the game's own wallets
+    g = Game(level=10, next=157.187, future=652.486, reserve=22.162, target=199.648, seed=seed)
+    owned = {12: (1338, 11, 15), 13: (920, 5, 26), 14: (1245, 11, 37), 15: (1531, 0, 12), 16: (384, 7, 4), 17: (177, 10, 3), 18: (314, 3, 3), 19: (524, 2, 2), 20: (261, 0, 2), 21: (212, 0, 2), 22: (242, 0, 2), 23: (93, 7, 2), 24: (275, 4, 2), 25: (146, 0, 2), 26: (151, 0, 2), 27: (111, 0, 2), 28: (161, 0, 2), 29: (104, 0, 2), 30: (96, 0, 3), 31: (93, 0, 2), 32: (187, 0, 2), 33: (110, 0, 2), 34: (103, 0, 2), 35: (153, 0, 2), 36: (93, 0, 2), 37: (128, 0, 2), 38: (93, 0, 2), 39: (277, 0, 2), 40: (128, 0, 2), 41: (144, 0, 2), 42: (93, 0, 2), 43: (259, 0, 2), 44: (99, 0, 2), 45: (93, 0, 2), 46: (104, 0, 2), 47: (93, 0, 2), 48: (107, 0, 2), 49: (93, 0, 2), 50: (93, 0, 3), 51: (96, 0, 2), 52: (169, 0, 3), 53: (93, 0, 2), 54: (121, 0, 2), 55: (250, 0, 2), 56: (174, 0, 2), 57: (155, 0, 2), 58: (103, 0, 2), 59: (104, 0, 2), 60: (93, 0, 2), 61: (99, 0, 2), 62: (104, 0, 2), 63: (229, 0, 2), 64: (93, 0, 2), 65: (100, 0, 2), 66: (93, 0, 2), 67: (104, 0, 2), 68: (153, 5, 2), 69: (93, 1, 2), 70: (107, 0, 2), 71: (93, 0, 2), 72: (126, 0, 2), 73: (93, 0, 2), 74: (103, 0, 2), 75: (99, 0, 2), 76: (99, 0, 2), 77: (93, 0, 2), 78: (136, 0, 2), 79: (93, 0, 2), 80: (121, 1, 2), 81: (99, 1, 2), 82: (93, 1, 2), 83: (142, 0, 2), 84: (93, 0, 2), 85: (93, 0, 2), 86: (102, 0, 2), 87: (99, 0, 2), 88: (93, 0, 2), 89: (122, 0, 2), 90: (117, 0, 2), 91: (100, 1, 2), 92: (102, 0, 2), 93: (98, 0, 2), 94: (141, 0, 2), 95: (99, 1, 2), 96: (152, 0, 2), 97: (107, 0, 2), 98: (117, 1, 2), 99: (185, 0, 2), 100: (104, 0, 2), 101: (237, 0, 6), 102: (60, 0, 2), 103: (51, 0, 2), 104: (42, 16, 2), 105: (33, 0, 2), 106: (24, 0, 2), 107: (18, 0, 2), 108: (12, 0, 2), 109: (6, 0, 2), 110: (0, 0, 2)}      # tickets already owned: smart money, gamblers, the game's own wallets
     for l, n in owned.items():
         g.tix[l].clear()
         for who, k in zip(('smart money', 'gamblers', 'protocol'), n): g.tix[l][who] = k
-    g.tix[11].clear(); g.tix[11]['smart money'] = 1649.0      # nearly all of them are smart money's
-    rows = [dict(zip(('level', 'target', 'next', 'future', 'days', 'prize', 'gamblers', 'smart'), x)) for x in [(1, 50, 33.214, 79.03, 4, 13.7, 10, 77), (2, 55.917, 35.763, 134.154, 4, 13.8, 4.4, 98), (3, 63.406, 47.827, 184.706, 3, 16.8, 3.3, 90), (4, 73.037, 57.428, 232.811, 3, 20.7, 4, 97), (5, 87.638, 69, 274.068, 2, None, 3.3, 92), (6, 92.773, 70.083, 303.532, 3, 25.8, 5, 152), (7, 114.039, 93.621, 381.169, 2, 18.7, 4.1, 126), (8, 128.2, 106.632, 450.392, 2, 25.4, 3, 141), (9, 146.551, 123.541, 516.295, 2, 31.8, 4.1, 170), (10, 171.859, 143.673, 588.743, 2, None, 5.1, 182)]]
+    g.tix[11].clear(); g.tix[11]['smart money'] = 2216.0      # nearly all of them are smart money's
+    rows = [dict(zip(('level', 'target', 'next', 'future', 'days', 'prize', 'gamblers', 'smart'), x)) for x in [(1, 50, 33.214, 76.959, 4, 12.7, 10, 77), (2, 55.916, 35.317, 129.417, 4, 14.6, 4.1, 98), (3, 62.323, 46.834, 181.59, 3, 15.8, 3.5, 90), (4, 71.987, 56.77, 222.459, 3, 17, 3.8, 97), (5, 86.191, 66.742, 271.22, 3, None, 4.1, 135), (6, 104.45, 75.529, 320.267, 3, 25, 4.1, 152), (7, 119.744, 96.368, 396.145, 2, 22.2, 4, 126), (8, 131.304, 109.832, 459.907, 2, 30.4, 3.5, 141), (9, 150.435, 126.438, 512.786, 2, 31.4, 4.9, 170), (10, 175.217, 143.666, 598.704, 2, None, 5, 182)]]
     return g, rows
 
 def if_nobody_buys(g, seed=0):

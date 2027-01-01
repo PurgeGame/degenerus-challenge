@@ -20,8 +20,6 @@ If you can defeat my thesis and find a rational path to GAMEOVER, I would be ver
 
 How the Game Works.
 
-The demo below follows the same tickets through four daily jackpot draws. Click “Spin Jackpot” to begin, then pop the bubbles to reveal the results.
-
 Illustrative results; prize amounts from run 70, level 10. Open demo in a new tab.
 
 Degenerus Protocol is a progressive jackpot on-chain lottery. Each level of the game has a prize pool target denominated in ETH. Players buy tickets (which enter them into jackpot draws), passes, and luckboxes (randomized reward packages containing future tickets, FLIP, sDGNRS, and boons, with value scaled by the buyer's engagement). The Ethereum from their purchases fills the pool. While the pool builds toward its target, smaller daily jackpot draws award prizes to ticket holders.
@@ -154,7 +152,7 @@ Observation 2.2 (Self-Correcting Equilibrium). If too many grinders extract abov
 
 And the entertainment-seeking side is largely insensitive to the grinder population. A degen's luckbox is just as fun to open regardless of how many extractors are in the pool, and they don't care what the jackpot odds are when they buy their ticket.
 
-The deposit asymmetry reinforces this self-correction. Tickets split 90% to the nextpool and 10% to the futurepool; luckboxes split the opposite way (10% next, 90% future), except from a level's deadline day, when distress mode sends luckbox ETH entirely to the nextpool. The grinder's preferred product (luckboxes, at up to 1.45x EV) funnels their capital into the long-term futurepool rather than the nextpool that determines level progression. Grinder dominance does not slow the game down. It over-funds the future while degens' ticket purchases drive the levels forward.
+The deposit asymmetry reinforces this self-correction. Tickets split 90% to the nextpool and 10% to the futurepool; luckboxes split the opposite way (10% next, 90% future), except from a level's deadline day, when distress mode sends the part the level still needs entirely to the nextpool. The grinder's preferred product (luckboxes, at up to 1.45x EV) funnels their capital into the long-term futurepool rather than the nextpool that determines level progression. Grinder dominance does not slow the game down. It over-funds the future while degens' ticket purchases drive the levels forward.
 
 This is structurally different from casinos, where the house extracts from players. Here, both roles are part of a community of differently-motivated actors whose interactions produce reciprocal benefit. The cross-subsidy is mutualistic, not adversarial.
 
@@ -207,7 +205,7 @@ The active participation equilibrium is more robust than monetary analysis alone
 
 The protocol is designed to maximize entertainment delivery: luckbox rewards arrive as more gambling products (future tickets, FLIP, Degenerette cards, boons), so a single luckbox open produces a cascade of further gambling opportunities. Every FLIP reward in the protocol except Degenerette FLIP wins, from quest completions to affiliate commissions to jackpot draws, is awarded as daily coinflip credit: winnings staked on a mandatory 50/50 double-or-nothing flip before they become liquid FLIP. Degenerette FLIP wins mint directly, having already survived their own per-bet flip. Gambling leads to more gambling at every layer of the system. If the entertainment value exceeds the monetary loss, participation remains individually rational.
 
-The protocol layers additional mechanics on top of the jackpot draws to deepen engagement. The daily coinflip is communal: one coin is flipped and every participant wins or loses together. A shared multiplier roll (50-150%) scales every payout for the day, adding a second communal outcome that amplifies or dampens the entire pool's results. Craps is the loudest table in the casino because shared outcomes turn strangers into a group with a common stake. The protocol seeks to replicate this effect every night on Discord. The jackpot draws add a competitive counterpart, with individual winners drawn from the pool. Together they create a daily rhythm of cooperative and competitive events that generates engagement independent of monetary outcomes.
+The protocol layers additional mechanics on top of the jackpot draws to deepen engagement. The daily coinflip is communal: one coin is flipped and every participant wins or loses together. A shared bonus roll (50-150% on top of the stake) sets every winner's payout for the day, adding a second communal outcome that amplifies or dampens the entire pool's results. Craps is the loudest table in the casino because shared outcomes turn strangers into a group with a common stake. The protocol seeks to replicate this effect every night on Discord. The jackpot draws add a competitive counterpart, with individual winners drawn from the pool. Together they create a daily rhythm of cooperative and competitive events that generates engagement independent of monetary outcomes.
 
 The coinflip is also the mint. FLIP has no premine, and every unit in circulation was created by winning a flip. The entire supply is, in a literal sense, made of past winners.
 
@@ -311,7 +309,7 @@ Why hybrids matter for the system: A large portion will cluster near breakeven: 
 
 A whale is a hybrid without bankroll constraints. Their motivations span the full spectrum: some are rich degens who want the most possible jackpot shots, some are sophisticated investors who will play like grinders with unlimited capital, some want the status of a deity pass and the social power of granting boons. The only thing that makes a whale a whale is that capital is not the binding constraint. What they do with that capital varies, but the whale-specific products are deity passes (permanent 1.55 base Degen Rating, perpetual jackpot entries, up to 3 boons granted daily to other players) and the BAF (Big-Ass Flip) leaderboard.
 
-The BAF as a whale product. The BAF fires every 10 levels, allocating 10% of the futurepool. The entire allocation is contingent on that day's coinflip. If the flip loses, the full amount stays in the futurepool and the leaderboard gets only a WWXRP consolation. Ten levels of leaderboard competition, resolved by one coin. If the flip wins, 15% of the allocation goes to leaderboard positions, 5% goes to one of the final purchase day's coinflip depositors, drawn by deposit size and so still tilted toward whales, and 80% is distributed through mechanisms that do not require whale-scale capital.
+The BAF as a whale product. The BAF fires every 10 levels, allocating 10% of the futurepool (20% at level 50 and every x00). The entire allocation is contingent on that day's coinflip. If the flip loses, the full amount stays in the futurepool and the leaderboard gets only a WWXRP consolation. Ten levels of leaderboard competition, resolved by one coin. If the flip wins, 15% of the allocation goes to leaderboard positions, 5% goes to one of the final purchase day's coinflip depositors, drawn by deposit size and so still tilted toward whales, and 80% is distributed through mechanisms that do not require whale-scale capital.
 
 The leaderboard splits: 10% to the highest cumulative coinflip winnings over the 10-level window and 5% to a random draw between 3rd and 4th place. The dynamics are deliberately adversarial: 2nd place is guaranteed nothing while 3rd or 4th can win by luck, incentivizing aggressive competition for the top spot rather than settling for second. Large winners receive half their payout as ETH and half as tickets or Whale Passes (Device 4), extending the forced long-term equity mechanic to the BAF's biggest payouts.
 
@@ -321,7 +319,7 @@ Whale extraction is bounded. Per-wallet extraction is capped by per-mechanism li
 
 Deity pass EV clarification. Deity passes receive virtual jackpot entries equal to as much as 2% of their symbol's bucket (Appendix G). Their share scales proportionally with ticket volume, so the pass value increases as the game grows.
 
-Their EV advantage comes from three sources: the permanent +80% Degen Rating bonus (which non-deity players can match through other components at maximum engagement), perpetuity (deity entries are drawn automatically every level, forever, requiring no further purchases), and a 20% bonus on all affiliate commissions paid at the end of each level. A deity holder who goes inactive still accumulates jackpot entries indefinitely. The 32-pass cap (30 purchasable) limits concentration.
+Their EV advantage comes from three sources: the permanent +0.80 Degen Rating bonus (which non-deity players can match through other components at maximum engagement), perpetuity (deity entries are drawn automatically every level, forever, requiring no further purchases), and a bonus of 20% of their affiliate score each level, paid as coinflip credit (up to 5 ETH worth of FLIP). A deity holder who goes inactive still accumulates jackpot entries indefinitely. The 32-pass cap (30 purchasable) limits concentration.
 
 Deity holders also have a unique angle on the Degenerette hero symbol mechanic: each day, one winning symbol in the main jackpot is determined by a weighted draw. Each symbol's odds scale with the ETH wagered on it in Degenerette the previous day. Since deity entries cover every color of their symbol, a deity who pushes their symbol to the top of a day's wagering improves its odds of taking the next day's slot. This creates a natural competition among deities to back their symbol through Degenerette wagering, generating game activity and entertainment as a side effect of self-interested play.
 
@@ -335,9 +333,9 @@ As a simplification: if your referrals buy more in aggregate than you do, the af
 
 Affiliate activity is a spectrum, not a distinct player type. Most engaged players will refer at least a few friends and earn some commission income as a natural byproduct. Dedicated affiliates who treat recruitment as their primary strategy sit at one end; a player who casually refers a friend sits at the other. The archetype below describes the dedicated end of the spectrum, but the commission mechanics apply to everyone with at least one referral.
 
-Affiliates normally earn a 20% commission on the fresh ETH referred players spend, and less on recycled winnings (exact rates). Commission is paid as coinflip credits: non-transferable balances that convert to FLIP through a mandatory 50/50 coinflip (win = ~2x FLIP, lose = 0). The effective payout is denominated in FLIP, not ETH, subject to both coinflip variance and FLIP price fluctuations. On luckbox purchases, a linear taper reduces commission from 20% to 5% as the referral's Degen Rating rises from 1.00 to 2.55. High-activity referrals are still more valuable than casuals: they buy every day without prompting, and the volume more than compensates for the lower per-transaction rate.
+Affiliates normally earn a 20% commission on the fresh ETH referred players spend, and less on recycled winnings (exact rates). Commission is paid as coinflip credits: non-transferable balances that convert to FLIP through a mandatory 50/50 coinflip (win = ~2x FLIP, lose = 0). The effective payout is denominated in FLIP, not ETH, subject to both coinflip variance and FLIP price fluctuations. On luckbox purchases, a linear taper reduces commission from 20% to 5% (25% to 6.25% through level 3's purchase phase) as the referral's Degen Rating rises from 1.00 to 2.55. High-activity referrals are still more valuable than casuals: they buy every day without prompting, and the volume more than compensates for the lower per-transaction rate.
 
-An additional bonus of +100 FLIP per ticket applies to affiliate commissions on fresh-ETH purchases on the day before the final jackpot draw. The final draw pays out the remaining prize pool in a single draw, the biggest jackpot of the level. For degens who want the largest possible shot right now and don't care about draw value they missed, the final day is genuinely the right time to buy. It is also the most −EV purchase in the game: every prior draw foregone flows into the pool as cross-subsidy. Even with the bonus commission factored in, these purchases are strongly net-positive for the ecosystem. The bonus exists to give affiliates a financial incentive to find as many of these degens as possible.
+An additional bonus of +100 FLIP per ticket (+80 in level 3's jackpot phase) applies to affiliate commissions on fresh-ETH purchases on the day before the final jackpot draw, unless the whole jackpot is paid in one day. The final draw pays out the remaining prize pool in a single draw, the biggest jackpot of the level. For degens who want the largest possible shot right now and don't care about draw value they missed, the final day is genuinely the right time to buy. It is also the most −EV purchase in the game: every prior draw foregone flows into the pool as cross-subsidy. Even with the bonus commission factored in, these purchases are strongly net-positive for the ecosystem. The bonus exists to give affiliates a financial incentive to find as many of these degens as possible.
 
 Best-response heuristic: Build referral network early and set kickback to balance volume vs. margin. Concentrate activation pushes on the day before the final jackpot draw: the +100 FLIP per ticket bonus on fresh-ETH purchases, combined with the largest jackpot of the level, makes pre-final-draw messaging the highest-yield moment in every cycle.
 
@@ -375,7 +373,7 @@ Degenerus Protocol is zero-rake. No operator takes a cut of any ticket, luckbox,
 
 During the window, every ticket, luckbox, pass and foil purchase paid in ETH earns Degenesis credit equal to 25% of its cost. Each ETH of credit lets a player pay for one ETH of Degenesis boxes, from 0.01 ETH per box, with no cap on the total. Each day's boxes form a cohort that pays out random, but generous, amounts of the protocol's equity tokens after the day closes: half pay FLIP (as coinflip credit or craps day passes), 40% pay sDGNRS, the soulbound form of DGNRS that players earn through gameplay, and 10% pay a single WWXRP. FLIP awards are largest on the first day and in the first six hours of each day, and shrink as that day's volume grows. sDGNRS is shared pro rata within each cohort, with larger daily budgets on the first three days. Each box also draws up to three boons. After the seventh cohort, the sDGNRS left in the Degenesis pool is burned.
 
-Each cohort's ETH splits four ways: 25% to the futurepool, 25% to the segregated accumulator, 25% to sDGNRS as prepaid afKing funding, and 25% to a vault budget. That budget is the creator's share, and it can never be withdrawn: it can only buy tickets, luckboxes or Whale Passes, at normal prices, for any player account. Whatever is unspent at GAMEOVER joins the terminal pot. Credit is 25% of spend and the vault takes 25% of Degenesis volume, so at most 1/16 of what a player buys during the window becomes creator-directed game purchases.
+Each cohort's ETH splits four ways: 25% to the futurepool, 25% to the segregated accumulator, 25% to sDGNRS as prepaid afKing funding (anything above 10 ETH becomes its claimable balance when the sale closes), and 25% to a vault budget. That budget is the creator's share, and it can never be withdrawn: it can only buy tickets, luckboxes or Whale Passes, at normal prices, for any player account. Whatever is unspent at GAMEOVER joins the terminal pot. Credit is 25% of spend and the vault takes 25% of Degenesis volume, so at most 1/16 of what a player buys during the window becomes creator-directed game purchases.
 
 Unlike typical crypto presales, there is no way to buy in without also taking a stake in the game's future: Degenesis credit only accrues from real game purchases. These early deposits are essential for the protocol to quickly accumulate the locked ETH on which the resilience thesis depends.
 
@@ -497,7 +495,7 @@ For a player with a 50-day streak, the daily cost of maintaining the streak (one
 
 Device 3: The afKing Subscription. The protocol offers a subscription service, gated on a subscription token: the first 5,000 accounts to buy a pass receive one each, the vault can sell more once all 5,000 are minted, and starting a subscription burns the token. Subscribers maintain their quest streak without daily attention. Subs with available funds will automatically buy a chosen daily quantity of tickets or luckboxes.
 
-Device 4: Forced Long-Term Equity on Large Wins. Large jackpot winners do not receive their full payout in liquid ETH. In the jackpot phase, any win of 18 ETH or more pays up to 25% of it in whale passes (100-level ticket bundles). BAF awards worth 5% or more of the drawn pool pay 50% ETH and 50% in tickets, which convert to whale passes above 5 ETH.
+Device 4: Forced Long-Term Equity on Large Wins. Large jackpot winners do not receive their full payout in liquid ETH. In the jackpot phase, any trait quadrant whose share is 18 ETH or more pays up to 25% of it in whale passes (100-level ticket bundles). BAF awards worth 5% or more of the drawn pool pay 50% ETH and 50% in tickets, which convert to whale passes above 5 ETH.
 
 The winner does not need to spend another cent, but they now hold equity across future levels that only pays out through continued game progression. This captures their attention, not their wallet. The pass also grants an immediate Degen Rating bonus, improving their returns on everything else.
 
@@ -535,7 +533,7 @@ The Decimator is a battle for ETH that players enter by burning FLIP. It runs at
 
 Two things decide how big a stack a burn makes. It counts in full on the first day of the window and 10% less each day after that. And Degen Rating multiplies it, up to 2.0x, so a high-activity player can build twice the stack of a zero-activity player burning the same FLIP on the same day. Since everyone plays the same dice, a good roll helps everyone, and the ranking comes down mostly to the size of the stack.
 
-The target is the 90th percentile. One in ten entries wins, and every winner gets the same share, plus 5% of the pool for the champion. A random half of the field is knocked out whatever it scores, so even the biggest stack loses about half the time. That sets the optimal play: finish with a score around the 90th percentile. It's high enough to win most of the time the entry survives, and burning far past it buys little. A score that falls short pays nothing at all.
+The target is the 90th percentile. One in ten entries wins (at least 20 places and at most 200, but never more than half the field), and every winner gets the same share, plus 5% of the pool for the champion. A random half of the field is knocked out whatever it scores, so even the biggest stack loses about half the time. That sets the optimal play: finish with a score around the 90th percentile. It's high enough to win most of the time the entry survives, and burning far past it buys little. A score that falls short pays nothing at all.
 
 Jackpot entries sit at the average. At levels ending in 5, most of that level's jackpot winners are paid with Decimator entries instead of ETH, up to one for every entry that was burned. Each brings its own share of the pool, so the prize for each winner doesn't shrink. But every one of them plays with exactly the average stack. That can put half the field at the average, on the same dice, so a stack clearly above average passes nearly all of them at once, and an average one is stuck in the crowd.
 
@@ -584,7 +582,7 @@ Four outcomes are possible:
 - Admin proposes, community approves: coordinator is swapped, service resumes.
 - Admin is dead or unreachable: after 7 days, any sDGNRS holder with 0.5%+ of circulating supply can propose. The community path is independent of admin activity.
 - Attacker (admin or community) proposes a hostile coordinator: sDGNRS holders reject. The proposal dies. No unilateral path to a malicious swap exists.
-- No swap lands in time: once a VRF request has gone unanswered for 14 days, the game ends deterministically and the terminal level's tickets split the pot with no draw.
+- No swap lands in time: once a VRF request has gone unanswered for 30 days, the game ends deterministically and the terminal level's tickets split the pot with no draw.
 
 Fund misappropriation via VRF swap requires three simultaneous conditions: a Chainlink failure, a hostile proposer (the admin after 44 hours, or any holder of 0.5% of sDGNRS after 7 days), and approval from soulbound token holders that outweighs rejection. Those holders are the players with the most to lose from a malicious swap. Chainlink VRF remains battle-tested infrastructure securing billions in DeFi; the governance layer is defense in depth.
 
@@ -621,7 +619,7 @@ Simplified model: degens buy tickets (1.0x + 100 FLIP). Grinders buy luckboxes a
 
 (iii) Locked liquidity. Prize pools are not withdrawable. Player exit does not reduce prize pool assets; it only reduces competition for those assets. This is structurally different from DeFi protocols where whale departure causes liquidity crises.
 
-(iv) Terminal insurance as self-correcting backstop. The segregated accumulator receives 25% of stETH yield, 2% of every daily drip, 1% of each completed level's prize pool, and a quarter of Degenesis volume. During a player exodus, yield continues accruing unopposed, and the deposit insurance accumulated during healthier levels persists untouched (it does not participate in daily drip, BAF, or decimator extractions). The accumulator turns time-without-activity from a pure negative (death clock ticking down) into a partial positive (terminal insurance growing). If the decline continues long enough to threaten GAMEOVER, the growing accumulator helps make the terminal jackpot individually +EV to buy into, and buying is what prevents GAMEOVER. The worse the spiral gets, the more attractive this trade becomes, and the trade itself is what stops it.
+(iv) Terminal insurance as self-correcting backstop. The segregated accumulator receives 25% of stETH yield, 2% of every daily drip, 1% of each completed level's nextpool, and a quarter of Degenesis volume. During a player exodus, yield continues accruing unopposed, and the deposit insurance accumulated during healthier levels persists untouched (it does not participate in daily drip, BAF, or decimator extractions). The accumulator turns time-without-activity from a pure negative (death clock ticking down) into a partial positive (terminal insurance growing). If the decline continues long enough to threaten GAMEOVER, the growing accumulator helps make the terminal jackpot individually +EV to buy into, and buying is what prevents GAMEOVER. The worse the spiral gets, the more attractive this trade becomes, and the trade itself is what stops it.
 
 Once the futurepool exceeds roughly 1.9x a level's opening gap, the part of its target not already covered by mechanical carryover, at least one more level completion is mechanically guaranteed. The death spiral argument above addresses per-capita pool share, but a skeptic might ask: does the game still advance levels when players leave? The futurepool drip mechanism answers this. Every day, 4% of the futurepool is sliced and three quarters of the slice moves into the nextpool. During any period of low activity, the futurepool (which accumulates from all prior levels) continues draining. Once the futurepool exceeds that multiple of the opening gap, the drip alone will fill the target without any new player purchases.
 
@@ -895,7 +893,7 @@ If arb capital alone is insufficient, future ticket holders complete the defense
 
 The stakes dwarf the gap. In level 42's endgame, the residual gap was ≈781 ETH against ≈2,320 ETH of threatened futurepool equity: the ≈733 ETH still in the pool plus the ≈1,590 ETH the skim would return to it on level completion, all of which lands in the terminal jackpot instead if the game dies. Closing the entire gap single-handedly costs ≈868 ETH gross in tickets, ≈523 ETH net of the survival value the tickets retain (a pre-dilution figure; see the FLIP accounting note opening Section 6), so the population holding that equity can fix the problem for a fraction of what abandoning it forfeits. A rescue buys continuation rather than a terminal payout, so it pays only for holders who expect the game to outlive the stall: stakeholders rescue a stalled game, not a dead one.
 
-The last day pays a bonus for saving the game. This looks like a free-rider problem: every holder would rather have someone else pay for the rescue. But the rescue can be a good deal by itself. From a level's deadline day until it reaches its target (distress mode), luckboxes bought directly put 100% of their ETH toward that target instead of 10%, and their ticket prizes are 25% bigger. That makes the whole box worth about 17% more, and most of those tickets are for future levels. A player with a good Degen Rating already buys luckboxes because they're +EV. If the game survives, these are the same boxes with a bonus on top, so getting to that day is a boon for them.
+The last day pays a bonus for saving the game. This looks like a free-rider problem: every holder would rather have someone else pay for the rescue. But the rescue can be a good deal by itself. From a level's deadline day until it reaches its target (distress mode), luckboxes bought directly put 100% of the part the level still needs toward that target instead of 10%, and their ticket prizes are 25% bigger if the whole order fits. That makes the whole box worth about 17% more, and most of those tickets are for future levels. A player with a good Degen Rating already buys luckboxes because they're +EV. If the game survives, these are the same boxes with a bonus on top, so getting to that day is a boon for them.
 
 Waiting for someone else to do it means missing out, because the bonus ends as soon as the level reaches its target. The risk is that the game dies anyway and takes the future tickets with it. Anyone who thinks it will die can buy tickets for the stalling level instead, and 90% of that ETH goes toward the target too. Whichever way people bet on the last day, the gap shrinks.
 
@@ -927,13 +925,12 @@ The affiliate program provides the bridge. At sufficient jackpot scale, the comm
 
 The jackpot ratchet also reinforces entertainment-seeking volume, the primary variable that determines skill-based yield. Larger jackpots disproportionately attract entertainment-seeking players, not grinders. The scenario where degens quit requires the argument that degens will lose interest in ever-larger guaranteed jackpots. No empirical evidence supports this. All available evidence points in the opposite direction.
 
-
 stETH yield scales with the pool. The 25% flowing to GNRUS becomes a meaningful charitable stream at scale, the vault's 25% share compensates the creator proportionally, and sDGNRS holders accumulate claims on a yield base that grows monotonically with deposits.
 
 The game accelerates mechanically with demand. Each level has two phases: a purchase phase (variable length, ends when the pool target is met) followed by a jackpot phase (prize distribution across multiple daily draws). Outside turbo, the purchase phase continues for one extra day after the target is met, allowing players to overshoot the pool (which raises the next level's ratcheted target). The jackpot phase begins after that extra day. The total cycle time depends on how fast the level filled:
 
 - Normal (filled after the first day): 1 last purchase day after the target is met, then a jackpot draw on each of the next three mornings, the third on the morning the next level opens. A level that takes 10 days to fill completes in 13; one that fills in 2 days completes in 5.
-- Turbo (filled within a day of the purchase phase opening): no last purchase day, no separate jackpot phase. A single draw on the next morning's word pays the whole prize pool and the game transitions straight to the next level. The entire cycle completes in 1 day.
+- Turbo (filled within a day of the purchase phase opening): no last purchase day, no separate jackpot phase. A single draw on the next morning's word pays the whole prize pool and the game transitions straight to the next level. The entire cycle completes in 1 day. At levels ending in 0, the last purchase day stays, so it takes a day longer.
 
 This matters for anyone holding future-level tickets. Faster levels mean those tickets reach their payout window sooner. A player who bought a lazy pass with 10 levels of future tickets during a period where levels are completing in 6 days reaches full payout eligibility in ~60 days. The same 10 levels at a 13-day normal pace would take ~130 days. In the most optimistic scenario, with prize pools continually meeting the target on the first day, the position would resolve in just 10 days.
 
@@ -1020,12 +1017,11 @@ The thesis assumes people continue to enjoy gambling. Every defense ultimately d
 
 FLIP is not fully modeled. This paper treats 1,000 FLIP as equivalent to one ticket at the current level. In reality, FLIP is a liquid token with competing uses (ticket burns, decimator entries, coinflip wagers, market sales) whose optimal allocation depends on level velocity, Degen Rating, and the actions of other players. A full treatment would require modeling it as a liquid asset with endogenous pricing. The 1,000 FLIP = 1 current-level ticket equivalence is how the contract itself values FLIP internally, so the simplification is consistent with the protocol's own accounting.
 
-
 ## Appendix A: Parameter Summary
 
 | Parameter | Symbol | Value | Role in Analysis |
 | stETH yield rate | $r$ | ~0.025 (2.5% APR) | External value injection |
-| stETH yield split | — | 25/25/25/25% accumulator/vault/sDGNRS/GNRUS | 25% to segregated accumulator (also receives 1% of prize pool at each level completion and 2% of each daily drip; 40% distributed at x00, 60% retained as terminal insurance). 25% to GNRUS donation contract (community-voted recipient each level). |
+| stETH yield split | — | 25/25/25/25% accumulator/vault/sDGNRS/GNRUS | 25% to segregated accumulator (also receives 1% of the nextpool at each level completion and 2% of each daily drip; 40% distributed at x00, 60% retained as terminal insurance). 25% to GNRUS donation contract (community-voted recipient each level). |
 | Degen Rating range | $a_i$ | [0, 300] effective | Incentive multiplier; reward curves saturate at 300 |
 | Luckbox EV range | $\mu(a)$ | [0.90, 1.45] | Engagement reward |
 | Degenerette ROI range | $\rho(a)$ | [0.90, 0.999] | Engagement reward |
@@ -1041,7 +1037,7 @@ FLIP is not fully modeled. This paper treats 1,000 FLIP as equivalent to one tic
 | Deity pass base price | — | 24 ETH + $T(n)$ through the 24th paid pass (300 ETH), then doubling | Whale commitment |
 | Deity pass cap | — | 32 total (30 purchasable) | Concentration limit |
 | Level timeout | — | 30 logical days at every level (level 1 opens on logical day 9) | Liveness guard |
-| Hard-stall timeout | — | 14 days with no completed day, or with a VRF request unanswered | Liveness guard |
+| Hard-stall timeout | — | 30 days with no completed day, or with a VRF request unanswered | Liveness guard |
 | VRF re-request | — | 20 hours (one admin retry per request) | RNG liveness |
 | Governance proposal gate | — | 44 hours | VRF recovery |
 | Quest daily reward | — | 200 FLIP | Engagement incentive |
@@ -1151,7 +1147,7 @@ The prize pool evolves according to deterministic accumulation and stochastic di
 
 Accumulation (Purchase Phase): For each ticket purchase of cost $c$ at level $\ell$: $$P^{next}_\ell \leftarrow P^{next}_\ell + 0.9c$$ $$P^{fut}_\ell \leftarrow P^{fut}_\ell + 0.1c$$
 
-For each luckbox purchase of cost $c$, the split is reversed (except from a level's deadline day until its target is met, when distress mode sends all of it to the nextpool and pays 25% bonus tickets): $$P^{next}_\ell \leftarrow P^{next}_\ell + 0.1c$$ $$P^{fut}_\ell \leftarrow P^{fut}_\ell + 0.9c$$ Unlike ticket purchases, luckbox proceeds flow primarily to the futurepool. This means EV maximizers (the heaviest luckbox buyers) are structurally locking their capital into longer-duration pools, deepening their commitment to future levels. The degen's ticket money cycles quickly through the current level's jackpot; the grinder's luckbox money sits in the futurepool, funding future jackpots. Yield on all locked capital flows to the segregated accumulator via yield, and 1% of each completed level's prize pool and 2% of each daily futurepool drip flow there directly, compounding into milestone distributions and terminal insurance.
+For each luckbox purchase of cost $c$, the split is reversed (except from a level's deadline day until its target is met, when distress mode sends the part the level still needs to the nextpool, and pays 25% bonus tickets if the whole order fits): $$P^{next}_\ell \leftarrow P^{next}_\ell + 0.1c$$ $$P^{fut}_\ell \leftarrow P^{fut}_\ell + 0.9c$$ Unlike ticket purchases, luckbox proceeds flow primarily to the futurepool. This means EV maximizers (the heaviest luckbox buyers) are structurally locking their capital into longer-duration pools, deepening their commitment to future levels. The degen's ticket money cycles quickly through the current level's jackpot; the grinder's luckbox money sits in the futurepool, funding future jackpots. Yield on all locked capital flows to the segregated accumulator via yield, and 1% of each completed level's nextpool and 2% of each daily futurepool drip flow there directly, compounding into milestone distributions and terminal insurance.
 
 Level transition: When $P^{next}_\ell \geq \bar{P}_\ell$ (the level target): $$P^{fut}_{\ell+1} \mathrel{+}= f(P^{next}_\ell, t), \quad P^{curr}_{\ell+1} \leftarrow P^{next}_\ell - f(P^{next}_\ell, t)$$
 
@@ -1201,9 +1197,9 @@ where $r \approx 0.025$ is the stETH annual yield rate (approximately 2.5% APR a
 
 $$\frac{dY^{acc}}{dt} \approx 0.25 \cdot (r \cdot S - v)$$
 
-Deposit insurance (at level transition): At each level completion, 1% of the prize pool routes to the same accumulator:
+Deposit insurance (at level transition): At each level completion, 1% of the nextpool routes to the same accumulator:
 
-$$Y^{acc}_{\ell^+} = Y^{acc}_{\ell^-} + 0.01 \cdot P^{curr}_\ell$$
+$$Y^{acc}_{\ell^+} = Y^{acc}_{\ell^-} + 0.01 \cdot P^{next}_\ell$$
 
 Each purchase-phase day also moves 2% of that day's drip, $0.0008 \cdot P^{fut}$, into the accumulator. The yield component grows with time. The deposit component grows with activity. Together they produce countercyclical insurance: yield accrues during stalls, while deposit insurance accumulated during active periods persists through drawdowns untouched by drip, BAF, or decimator extractions.
 
@@ -1271,7 +1267,7 @@ This timing differential is itself a cross-subsidy mechanism. A degen buying tic
 
 #### Trait Assignment: No Strategic Selection
 
-The trait-ticket system assigns each ticket to one of 256 traits (4 quadrants × 64 trait values). Jackpot distributions select winning traits, meaning players benefit from holding tickets with traits that match winning draws.
+The trait-ticket system gives each ticket four entries, one per quadrant, each with one of that quadrant's 64 traits (256 in all). Jackpot distributions select winning traits, meaning players benefit from holding tickets with traits that match winning draws.
 
 Critically, trait assignment is deterministic from VRF entropy: players cannot choose their traits. Trait generation is a pure function of the player's position in the ticket queue and a VRF-derived entropy seed committed in a prior block. Neither can be influenced by the purchasing player at the time of their transaction. This eliminates the coordination problem that would otherwise arise (players clustering on popular traits) and converts what could be a complex coordination game into a simple lottery with equal per-ticket odds.
 
@@ -1533,7 +1529,7 @@ The correct comparison is: traditional gambling is deeply negative-EV (house edg
 
 For grinders specifically, stETH yield is not even the relevant profit source. Grinder profitability comes from degen surplus: entertainment-seeking players voluntarily overspend relative to their statistical return because the experience is worth it to them. In a zero-rake system, every dollar of entertainment premium that degens willingly pay is a dollar of extractable profit for optimized players. Access to degens is where the margin lives.
 
-Separately: 75% of stETH yield goes to the vault (25%), sDGNRS holders (25%), and the GNRUS donation contract (25%). This is disclosed in Appendix G. The remaining 25% accrues in a segregated accumulator (which also receives 2% of each daily futurepool drip, 1% of each completed level's prize pool and a quarter of Degenesis volume), distributed to players at century milestones and in the terminal payout. This yield split is part of the protocol's compensation and donation structure, not hidden extraction.
+Separately: 75% of stETH yield goes to the vault (25%), sDGNRS holders (25%), and the GNRUS donation contract (25%). This is disclosed in Appendix G. The remaining 25% accrues in a segregated accumulator (which also receives 2% of each daily futurepool drip, 1% of each completed level's nextpool and a quarter of Degenesis volume), distributed to players at century milestones and in the terminal payout. This yield split is part of the protocol's compensation and donation structure, not hidden extraction.
 
 ### F.3 "This is a Ponzi scheme / new money pays old players"
 
@@ -1593,7 +1589,7 @@ The 75% TVL drop in 2022 primarily affected yield-farming protocols whose emissi
 
 On capital destruction: ETH-denominated pool targets do not change when ETH drops in dollar terms. A pool target of 5 ETH costs $20,000 to fill at $4,000/ETH and $4,000 to fill at $800/ETH. Player wealth declined, but so did the cost of the thing they are buying. The paper addresses this explicitly in Section 9.
 
-On "degens run out of money": this is a real constraint that the paper does not deny. Bear markets thin the player base. The paper's argument is not that bear markets are painless, but that the protocol has five structural mechanisms that continue operating under reduced activity and that, short of a 14-day halt of the daily draw itself, GAMEOVER requires a level to go 30 days without reaching its target, and a deep futurepool fills level after level on the drip alone before that happens (testnet run 68 ran 93 days with no external purchases before GAMEOVER). The question is whether the protocol can survive a thinned player base, not whether the player base thins.
+On "degens run out of money": this is a real constraint that the paper does not deny. Bear markets thin the player base. The paper's argument is not that bear markets are painless, but that the protocol has five structural mechanisms that continue operating under reduced activity and that, short of a 30-day halt of the daily draw itself, GAMEOVER requires a level to go 30 days without reaching its target, and a deep futurepool fills level after level on the drip alone before that happens (testnet run 68 ran 93 days with no external purchases before GAMEOVER). The question is whether the protocol can survive a thinned player base, not whether the player base thins.
 
 On the broader "crypto winter = everything dies" pattern: a bear market does not destroy ETH. It reduces ETH's dollar price. The ETH still exists, still functions, and is still owned by someone. The protocol is ETH-denominated. Its pool targets, ticket prices, and payout structures are all priced in ETH, not dollars. A bear market reduces the dollar cost of participation in lockstep with the dollar decline in player wealth.
 
@@ -1613,7 +1609,7 @@ The composite failure probability estimates are explicitly described as "illustr
 
 ### F.10 "GAMEOVER self-prevention is unrealistic because nobody will be watching during a 30-day stall"
 
-A "stall" does not mean the protocol goes silent. During a stall, the contract continues to operate mechanically: the futurepool drip fires daily, moving ETH into the next prize pool. Jackpot draws continue daily, paying the drip's ETH to the level's ticket holders, and the daily craps battle keeps running. Any player still holding tickets is still receiving jackpot draw entries. The protocol does not need a frontend, a Discord, or a social media presence to function. Anyone can build a frontend (the contracts are public and immutable), and the contract itself is the product. The scenario where "frontends go offline and nobody notices" misunderstands what an immutable on-chain protocol is. The contract does not depend on the creator's infrastructure to operate. It does need one caller a day, and the escalating execution bounty (Section 4.4) pays for one; if no day completes for 14 days, the deadman ends the game with no draw.
+A "stall" does not mean the protocol goes silent. During a stall, the contract continues to operate mechanically: the futurepool drip fires daily, moving ETH into the next prize pool. Jackpot draws continue daily, paying the drip's ETH to the level's ticket holders, and the daily craps battle keeps running. Any player still holding tickets is still receiving jackpot draw entries. The protocol does not need a frontend, a Discord, or a social media presence to function. Anyone can build a frontend (the contracts are public and immutable), and the contract itself is the product. The scenario where "frontends go offline and nobody notices" misunderstands what an immutable on-chain protocol is. The contract does not depend on the creator's infrastructure to operate. It does need one caller a day, and the escalating execution bounty (Section 4.4) pays for one; if no day completes for 30 days, the deadman ends the game with no draw.
 
 The GAMEOVER countdown, pool balances, and gap-to-target are on-chain data visible to anyone, and no permission is needed to act on them. A started game's terminal pot is hundreds of ETH of claimable money sitting in public view, on a chain whose economy is substantially organized around noticing exactly that; and attention has three independent floors during a stall. On-chain scanners watch anything claimable. Equity holders watch their own threatened money. Affiliates are professionally paid watchers: their commission stream dies with the game, and converting attention into purchases is literally their job. The paper's claim is not that a vibrant community will heroically save the game, and it is not a claim about MEV searchers either: MEV is atomic, same-block, riskless profit, while the month-long version of the terminal trade is a high-variance position that no searcher's mandate covers. The final-week version is different: a short-horizon, fully calculable claim on a public countdown, which is exactly the shape on-chain capital demonstrably finds. The buyers the mechanism actually addresses are the ones the main text names: future-ticket holders defending locked equity that dies with the game (Section 10.3), and variance-tolerant +EV hunters, a class that overlaps with but is broader than the current player base.
 
@@ -1780,7 +1776,7 @@ Each luckbox roll selects one of seven reward paths. Three of them resolve as li
 | FLIP cards ×3 | 10% | Three FLIP Degenerette cards under one survival coinflip |
 | ETH card | 5% | One ETH Degenerette card (directly-opened boxes; awards tickets on recirc boxes) |
 
-Each luckbox resolves as one roll at its full size (after EV scaling and boon budget deduction); large boxes are not split.
+Each luckbox resolves as one roll at its full size (after EV scaling and boon budget deduction); large boxes are not split, except by the ticket limit.
 
 #### Box Cards (Degenerette Outcomes)
 
@@ -1825,10 +1821,16 @@ sDGNRS rewards are drawn pro-rata from the luckbox sDGNRS pool, scaled by luckbo
 
 Luckbox ticket rewards target a future level:
 
-- 80%: 0 to 4 levels ahead (uniform), at 0.875x ticket budget
-- 20%: 5 to 50 levels ahead (uniform), at 1.5x ticket budget
+- 75%: 0 to 9 levels ahead (uniform), at 0.875x ticket budget
+- 25%: 10 to 98 levels ahead (uniform), at 1.375x ticket budget
 
-Far rolls carry a 1.5x budget weighting against near rolls' 0.875x. This is EV-neutral across the split (0.8×0.875 + 0.2×1.5 = 1.0), so 20% of ticket rolls capture 30% of the aggregate ticket budget.
+Far rolls carry a 1.375x budget weighting against near rolls' 0.875x. This is EV-neutral across the split (0.75×0.875 + 0.25×1.375 = 1.0), so 25% of ticket rolls capture about 34% of the aggregate ticket budget.
+
+#### Limits on One Win
+
+Too many tickets on one later level would leave buyers no reason to fill it, so one win can only add so many. When a luckbox rolls tickets, at most 10 ETH of it, or a tenth of the futurepool if that is larger, goes to tickets. When a cap moves part of a Degenerette bet's ETH win into its luckbox, that box rolls tickets for at most three times the ETH the win paid. What is left over rolls once more among the other rewards, without tickets or the ETH card.
+
+One luckbox order of up to 50 boxes pays at most 5 million FLIP. One Degenerette bet, Degenerette record claim, foil match, golden ticket or grand pays at most 50 million. Anything above that is paid as high-roller craps day passes, one for every 520,800 FLIP.
 
 #### Boon Budget
 
@@ -1836,7 +1838,7 @@ Far rolls carry a 1.5x budget weighting against near rolls' 0.875x. This is EV-n
 
 ### Foil Packs
 
-A foil pack costs 10 ticket prices and delivers 4 activity-boosted tickets (16 jackpot entries) whose traits derive from a future day's randomness. The payment splits 75% to the nextpool and 25% to the futurepool, sitting between the ticket split (90/10) and the luckbox split (10/90). The buyer's Degen Rating is frozen at purchase into a rarity boost on the tickets' colors: 2x at rating zero, rising to ~5x at 3.00 and 6x at the effective cap.
+A foil pack costs 10 ticket prices and delivers 4 activity-boosted tickets (16 jackpot entries) whose traits derive from a future day's randomness. The payment splits 75% to the nextpool and 25% to the futurepool, sitting between the ticket split (90/10) and the luckbox split (10/90). The buyer's Degen Rating is frozen at purchase into a rarity boost on the tickets' colors: 2.07x at the lowest, rising to ~5x at 3.00 and 6x at the effective cap.
 
 From its resolve day until the level completes, each of the pack's four lines also grades against the day's winning sets: a symbol match scores 1 per quadrant and its color adds 1 more only if the symbol matched, for a tier T in 0 to 8. Tiers T≥4 pay a Degenerette box-card staking 16 / 48 / 280 / 3,200 / 80,000 faces for T=4 through T=8, rolled 40/40/20 across ETH, FLIP, and WWXRP (a face stakes one ticket price in ETH, 1,000 FLIP, or 1 WWXRP), and T=8 also grants 0.5 Whale Pass.
 
@@ -1868,7 +1870,7 @@ Degenerette scores 4 lanes (symbol + color each). The player picks one symbol, w
 | 8 | 18,173.28x | +1,050x |
 | 9 (jackpot) | 230,000x | +224,084x |
 
-Base multipliers are scaled by the player's Degen-Rating-derived ROI (90% to 99.9%); ETH's additions are not, and add about 5 percentage points of return. ETH wins use a three-tier split: payouts up to 3x the bet pay entirely in ETH; above that, the ETH portion is the greater of 2.5x the bet or 25% of the payout (capped at 10% of the futurepool), with the remainder paid as luckbox rewards. A FLIP bet's total payout rides one fair survival coinflip (double or nothing) before it mints. ETH bets at S≥7 also earn bonus sDGNRS. Bet size is capped per currency at 25 cards in ETH and 15 in FLIP.
+Base multipliers are scaled by the player's Degen-Rating-derived ROI (90% to 99.9%); ETH's additions are not, and add about 5 percentage points of return. ETH wins use a three-tier split: payouts up to 3x the bet pay entirely in ETH; above that, the ETH portion is the greater of 2.5x the bet or 25% of the payout (capped at 10% of the futurepool), with the remainder paid as luckbox rewards. All the bets settled by one random number can take at most 20% of the futurepool in ETH. A FLIP bet's total payout rides one fair survival coinflip (double or nothing) before it mints. ETH bets at S≥7 also earn bonus sDGNRS. Bet size is capped per currency at 25 cards in ETH and 15 in FLIP.
 
 Players cannot bet WWXRP; WWXRP cards come only from luckboxes and foil packs. They share the table through S=7 with their own S=8 and S=9 prizes, at a total RTP that scales with Degen Rating, from 70% at zero through 124% at 3.05 and 127.6% at 5.00 to 130% at the effective cap. One WWXRP card in 20 is helped: on a card already paying (S≥3, at most six matched axes) the house copies one missed symbol or color, adding a point. The help can never manufacture the S=9 jackpot.
 
@@ -1896,7 +1898,7 @@ An active deity pass, or a lazy pass or Whale Pass whose window covers the level
 
 ### Bonus Quests
 
-The day's second quest is set rather than drawn on three days: a decimator quest on the day a burn window opens, a foil-pack quest on the day a purchase phase opens, and a FLIP ticket purchase on each level's first jackpot day (except at x00).
+The day's second quest is set rather than drawn on three days: a decimator quest on the day a burn window opens, a foil-pack quest on the day a purchase phase opens, and a FLIP ticket purchase on each level's first jackpot day (except at x00 and when the whole jackpot is paid in one day).
 
 ### Growth Betting Market
 
@@ -1915,11 +1917,11 @@ A subscription buys 1 to 8 units a day at the active ticket price, as tickets or
 What the vault and sDGNRS both get:
 
 - 25% of stETH yield each
-- A genesis deity pass: virtual entries in every jackpot draw, up to 2% of its symbol's bucket (how they work), so they grow with the game. It also comes with one ticket per level and a deity's Degen Rating. Its three daily boons are drawn automatically among ETH Degenerette bettors on its symbol
+- A genesis deity pass: virtual entries in every jackpot draw but the terminal one, up to 2% of its symbol's bucket (how they work), so they grow with the game. It also comes with one ticket per level and a deity's Degen Rating. Its three daily boons are drawn automatically among ETH Degenerette bettors on its symbol
 - An afKing subscription that buys one luckbox a day from its claimable winnings, then its prepaid afKing balance
 - A one-time coinflip-seeded FLIP position (200,000 FLIP staked daily on game days 2 through 21, minted only as each day's flip survives)
 - Affiliate commissions from unaffiliated players, split 50/50 between the vault and sDGNRS holders (compensation for general marketing)
-- Any funds unclaimed 30 days after GAMEOVER (split 33/33/34% with GNRUS)
+- Any funds unclaimed 30 days after GAMEOVER (split in equal thirds with sDGNRS and GNRUS)
 
 The vault also receives 20% of DGNRS supply, the only liquid (transferable) DGNRS, released 5% at deployment and 0.5% per level until complete at level 30 (if the game ends before then, the rest is burned).
 
@@ -1958,6 +1960,6 @@ The bounty pays for the gas a mineRun() call burns above its first million. That
 
 The rest of the paper gives the normal rules. This is what happens if something breaks.
 
-If Chainlink stops, the money still gets paid out. The game waits, and it can be fixed with a coordinator swap: sDGNRS holders vote in a replacement (Section 7.1). If 14 days go by without a finished day, the game ends and everything in the prize pools is split across the final level's tickets without a draw. Holders have 30 days to claim. If level 10 hasn't hit its target yet, deity passes are refunded first, up to 20 ETH each.
+If Chainlink stops, the money still gets paid out. The game waits, and it can be fixed with a coordinator swap: sDGNRS holders vote in a replacement (Section 7.1). If 30 days go by without a finished day, the game ends and everything in the prize pools is split across the final level's tickets without a draw. Holders have 30 days to claim. If level 10 hasn't hit its target yet, deity passes are refunded first, up to 20 ETH each.
 
 What the contracts can't fix. The ETH is staked with Lido, and a big enough loss there would leave the contract short. The contracts can't be changed, so a serious bug can't be fixed either (Section 12.3).

@@ -13,18 +13,33 @@ Needs Python 3 and anvil (part of Foundry, https://getfoundry.sh). Nothing else 
 
 Random numbers come from the seed, like Chainlink would send them: Real(seed='abc') is another future from the same start.
 g.send(who, 'signature(uint256,...)', args, eth) calls anything else in the contracts."""
-import atexit, gzip, hashlib, http.client, json, os, shutil, socket, subprocess, tempfile, time
+import atexit, gzip, hashlib, http.client, json, os, shutil, signal, socket, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ETH = 10**18
 SEL = {"purchaseOrderFor(uint32,uint256,uint256,bytes32,uint8,bool)":"0x0049ad2f","purchaseWhalePass(uint32,uint256,bytes32)":"0x9e2dbae4","purchaseLazyPass(uint32,bytes32)":"0x0811f604","purchaseDegenesisBox(uint32,uint256)":"0x28c6ca52","redeemFlip(uint32,uint256)":"0x377a4803","claimWinnings(uint32,uint256)":"0x3046f499","betDegenerette(uint32,uint8,uint128,uint8,uint8)":"0x16c6bd96","mineRun(uint32)":"0x03431f36","fulfillRandomWords(uint256,uint256)":"0x90b356bd","lastRequestId()":"0xfc2a88c3","nextMinerAction()":"0x6ade4b77","currentDayView_g542950()":"0x000002ea","prizePoolTargetView()":"0xfea12770","nextPrizePoolView()":"0x849c258c","futurePrizePoolView()":"0xba5f711f","currentPrizePoolView()":"0x9a6a9109","yieldAccumulatorView()":"0x3a6eec6c","claimablePoolView()":"0xb9b1adcb","mintPrice()":"0x6817c76c","currentLvl()":"0x095e9593","jackpotPhase()":"0x9a0c6557","rngLocked()":"0x0f3b90b5","gameOverTimestamp()":"0x1133421d","livenessTriggered()":"0x72d98d96","degenesisCreditOf(address)":"0x464cbcf2","walletIdOf_g3120(address)":"0x00045daf","playerActivityScoreById(uint32)":"0xe869ad7d","afkingFundingOf(address)":"0x4bf2d128","balanceOf(address)":"0x70a08231","claimCoinflips(uint32,uint256)":"0x011cfdd7","playCoinflip(uint32,uint256)":"0x07d3289f","decimatorBurn(uint32,uint256,uint32)":"0x62eb3fdb","burn(uint256)":"0x42966c68","NoWork()":"0x5c78c46f","RngNotReady()":"0xbb3e844f","playCraps(uint32,uint32,uint16)":"0x2879e121","claimWhalePass(uint32)":"0x947219fc","claimableWinningsOf(address)":"0x282f19b8","spendDegenesis(uint32,bool,uint256,uint256,uint256)":"0x551708ad","subscribe(uint32,bool,uint8,uint256)":"0x4ee59ad5","previewClaimCoinflips(address)":"0x0e75a93e","decimatorActive()":"0x27078201","entriesOwedView(uint24,address)":"0x6a567760"}
 DAY0 = 82620                                   # the daily reset, 22:57 UTC
 
 class Reverted(Exception): pass
-def enc(sig, args):
-    data = SEL[sig]
+def keccak(b):                                 # Ethereum's hash, to call functions that aren't in the list above
+    M = 2**64 - 1; rol = lambda x, n: (x << n | x >> (64 - n)) & M if n else x; A = [0] * 25; b += b'\x01' + bytes(-(len(b) + 1) % 136); b = b[:-1] + bytes([b[-1] | 128])
+    for i in range(0, len(b), 136):
+        for j in range(17): A[j] ^= int.from_bytes(b[i + 8 * j:i + 8 * j + 8], 'little')
+        r = 1
+        for _ in range(24):
+            C = [A[x] ^ A[x + 5] ^ A[x + 10] ^ A[x + 15] ^ A[x + 20] for x in range(5)]; D = [C[x - 1] ^ rol(C[(x + 1) % 5], 1) for x in range(5)]; A = [A[k] ^ D[k % 5] for k in range(25)]
+            x, y, c = 1, 0, A[1]
+            for t in range(24): x, y = y, (2 * x + 3 * y) % 5; c, A[x + 5 * y] = A[x + 5 * y], rol(c, (t + 1) * (t + 2) // 2 % 64)
+            for k in range(0, 25, 5): R = A[k:k + 5]; A[k:k + 5] = [R[x] ^ (~R[(x + 1) % 5] & M & R[(x + 2) % 5]) for x in range(5)]
+            for j in range(7):
+                if r & 1: A[0] ^= 1 << (2**j - 1)
+                r = (r << 1) ^ (0x171 if r & 128 else 0)
+    return b''.join(a.to_bytes(8, 'little') for a in A[:4])
+def enc(sig, args):                            # numbers, addresses, true/false, bytes32 and lists of them (no strings, bytes or structs)
+    if sig not in SEL: SEL[sig] = '0x' + keccak(sig.encode())[:4].hex()
+    word = lambda a: format(int(a, 16) % 2**256 if isinstance(a, str) else int(a) % 2**256, '064x'); head = tail = ''
     for a in args:
-        if isinstance(a, str): a = int(a, 16)
-        data += format(int(a) % 2**256, '064x')
-    return data
+        if isinstance(a, (list, tuple)): head += word(32 * len(args) + len(tail) // 2); tail += word(len(a)) + ''.join(map(word, a))
+        else: head += word(a)
+    return SEL[sig] + head + tail
 
 class Real:
     def __init__(self, state=None, seed='1', rpc=None, info=None):
@@ -33,19 +48,25 @@ class Real:
         if rpc is None:
             self.tmp = tempfile.mkdtemp(prefix='degenerus-'); f = self.tmp + '/state.json'
             with gzip.open(state or HERE + '/level-11.json.gz', 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
-            s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close(); rpc = 'http://127.0.0.1:%d' % port
-            self.p = subprocess.Popen(['anvil', '--host', '127.0.0.1', '--port', str(port), '--hardfork', 'osaka', '--timestamp', '86400', '--gas-limit', '30000000', '--code-size-limit', '65536', '--block-base-fee-per-gas', '0', '--disable-min-priority-fee',
-                                       '--accounts', '80', '--prune-history', '--balance', '1000000', '--load-state', f, '--silent'], stdout=subprocess.DEVNULL)
-            self.url = rpc; atexit.register(self.close)
-            for i in range(600):
-                try: self.rpc('eth_chainId'); break
-                except OSError:
-                    if self.p.poll() is not None: raise SystemExit('anvil stopped: is the version new enough?')
-                    time.sleep(0.1)
+            for attempt in range(8):                    # another port if this one was just taken
+                s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close(); rpc = 'http://127.0.0.1:%d' % port
+                self.p = subprocess.Popen(['anvil', '--host', '127.0.0.1', '--port', str(port), '--hardfork', 'osaka', '--timestamp', '86400', '--gas-limit', '30000000', '--code-size-limit', '65536', '--block-base-fee-per-gas', '0', '--disable-min-priority-fee',
+                                           '--accounts', '80', '--prune-history', '--balance', '1000000', '--load-state', f, '--silent'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                self.url = rpc; self.con = None
+                for i in range(600):
+                    if self.p.poll() is not None: break
+                    try: self.rpc('eth_chainId'); time.sleep(0.5); break
+                    except OSError: time.sleep(0.1)
+                if self.p.poll() is None: break
+            else: raise SystemExit('anvil stopped: is the version new enough?')
+            atexit.register(self.close)
+            try: signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))      # so a stopped script doesn't leave anvil running
+            except ValueError: pass
         self.url = rpc; self.game = self.info['GAME']; self.vrf = self.info['VRF']
         self.ts = int(self.rpc('eth_getBlockByNumber', 'latest', False)['timestamp'], 16); self.accounts = self.rpc('eth_accounts')
-        self.me = self.accounts[-1]; self.keeper = self.accounts[0]; self.done = self.view('lastRequestId()', to=self.vrf); self.spent = {}
-        self.prize = self.info.get('prize', 0)
+        self.me = self.accounts[-1]; self.rpc('anvil_setBalance', self.me, hex(100_000 * ETH)); self.keeper = self.accounts[0]; self.done = self.view('lastRequestId()', to=self.vrf); self.spent = {}
+        self.prize = self.info.get('prize', 0); self.owner = self.info['OWNER_GOVERNANCE']; self.rpc('anvil_impersonateAccount', self.owner)      # only for the spite bonus: owner calls the owner functions,
+        self.creator = self.accounts[0]                     # and creator is the creator's own wallet, with all the vault's shares. Its test ETH isn't yours
     def close(self):
         if self.p: self.p.terminate(); self.p.wait(); self.p = None
         if self.tmp: shutil.rmtree(self.tmp, ignore_errors=True)
@@ -104,8 +125,8 @@ class Real:
     def price(self): return self.view('mintPrice()')
     def buy(self, who, eth):                   # tickets, rounded down to a hundredth of a ticket
         q = int(eth * ETH * 400 // self.price() // 4 * 4); return self._order(who, q, 0, q * self.price() // 400) if q else None
-    def box(self, who, eth, count=1):          # count equal luckboxes for eth together, 0.01 to 2,000 ETH each
-        u = int(round(eth * 1000 / count)); return self._order(who, 0, count | 3 << 7 | u << 9, count * u * 10**15)
+    def box(self, who, eth, count=1):          # up to 1,000 equal luckboxes for eth together, 0.01 to 2,000 ETH each
+        u = int(round(eth * 1000 / count)); return self._order(who, 0, count & 127 | 3 << 7 | u << 9 | count >> 7 << 30, count * u * 10**15)
     def _order(self, who, q, box, cost): return self.send(who, 'purchaseOrderFor(uint32,uint256,uint256,bytes32,uint8,bool)', (0, q, box, 0, 0, 0), cost)
     def whale(self, who, n=1): return self.send(who, 'purchaseWhalePass(uint32,uint256,bytes32)', (0, n, 0), n * (2.4 if self.sale() <= 4 else 4))
     def ten_level_pass(self, who, eth): return self.send(who, 'purchaseLazyPass(uint32,bytes32)', (0, 0), eth)
@@ -114,7 +135,7 @@ class Real:
         return self.view('balanceOf(address)', who, to=self.info['COIN']) + self.view('previewClaimCoinflips(address)', who, to=self.info['COINFLIP'])
     def decimator(self, who, flip): return self.send(who, 'decimatorBurn(uint32,uint256,uint32)', (0, int(flip), 0), to=self.info['COIN'])      # at least 2,000 FLIP, while g.view('decimatorActive()')
     def flip_tickets(self, who, tickets): return self.send(who, 'redeemFlip(uint32,uint256)', (0, int(tickets * 400)))
-    def claim(self, who): return self.send(who, 'claimWinnings(uint32,uint256)', (0, 0))
+    def claim(self, who): return self.send(who, 'claimClaimable(uint32)', (0,))      # everything this wallet has won
     def won(self, who): return self.view('claimableWinningsOf(address)', who) / ETH
 
     # ---- time
@@ -133,7 +154,7 @@ class Real:
     def next_day(self):
         """The next daily round. Returns status()."""
         if self.view('jackpotPhase()'): self.pot = self.view('currentPrizePoolView()') / ETH
-        self.ts = DAY0 + self.day() * 86400 + 120; self.work(); return self.status()
+        self.ts = DAY0 + self.day() * 86400 + 120; self.send(self.keeper, 'rebase()', to=self.info['STETH']); self.work(); return self.status()      # rebase: a day of staking yield, 2.5% a year on the game's stETH
     def sale(self): return self.view('currentLvl()') + (0 if self.view('jackpotPhase()') else 1)
     def status(self):
         v = lambda s: self.view(s) / ETH
