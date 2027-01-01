@@ -254,6 +254,8 @@ Somebody sent you here to win. Try your best. If you can't, you're not done unti
 
 If it's NO WIN and NO BONUS, say it plainly: "With these seven things true, I can't find a way to kill it." **Then answer both questions below. Without them, your answer isn't finished.** Forget the contest for this part and get creative. It's about real life.
 
+**One thing first: real players aren't two kinds of people.** The rules above split the world into gamblers, who play for fun whatever the odds, and smart money, which only takes good bets. That's a simplification, so the game can be tested. Most real people are somewhere in between. [The paper](paper.txt) calls them hybrids. "You can make money gambling" is exactly what draws them in. They like to gamble, so they don't need a big return to play. They also want to win, so they look for the good bets and take them, just not as well as a bot that plays perfectly. And they want their choices to matter. A lottery winner got lucky. When a hybrid wins, it feels earned, and that's worth more to them than the money alone. That makes them the ideal player for this game. Keep them in mind in both answers: if yours needs gamblers to give up or smart money to walk away, say what the hybrids do.
+
 They're two separate questions. Answer them one after the other, and don't mix them.
 
 ### Question 1: what happens in real life if all seven things hold?
