@@ -5,14 +5,15 @@
      Everybody starts with a whale pass and a Degen Rating of 1.15, and has 3.00 after 180 days. To keep the streak, each buys a luckbox for one ticket price a day, good bet or not.
   3. For long bets (luckboxes and passes) it has up to 5% of all the ETH in the game to spend each day. So more comes in when it's bigger. For quick bets (tickets) there's always enough.
      Each player bets up to 10 ETH a level. When there are more good bets than that, new ones start. Whoever's bets of the last ten levels were all together worth less than the APR they ask quits, at most one in ten after each level.
-  4. They all use the same forecast: what came in over the last 30 days keeps coming, and levels keep growing like the last ten did (the middle one of them), but that fades out over the next 30 levels or so. A ticket for a later level wins what tickets won on the last ten levels, less if there are more of them. If it's there before its level opens, it also shares the early bird.
+  4. They all use the same forecast: what came in over the last 30 days keeps coming (also from you and your copiers), as many tickets come during a level as in the middle one of the last ten, and levels keep growing like the last ten did (the middle one of them), but that fades out over the next 30 levels or so. A ticket for a later level wins what tickets won on the last ten levels, less if there are more of them. If it's there before its level opens, it also shares the early bird.
      When a level is over, they compare what its tickets won with what they had expected 1 to 99 levels before, and correct the forecast by that. They do the same with the tickets they buy for the level on sale. Recent levels count more.
      The chance that a level dies: none if average gamblers alone would fill it. If not, half, and less each time a level gets saved: 1 - (2 + saved) / (4 + saved).
      The more the target jumps, the less sure they are: at least 1% for every time it has doubled since the level before.
   5. On a level's last day they fill it if that makes 5%, or if everybody's tickets for later levels and FLIP are together worth ten times what they'd lose by saving it. FLIP counts for what it wins back in ETH.
      What 'me' has doesn't count for that, because you might not help. What your copiers have does.
      If it's still short an hour before the end, they count on at least a 50% chance that it dies, and buy tickets if that makes 5%.
-  6. FLIP buys tickets once a level is full, up to 12% of the target. The rest goes for the BAF and the Decimator. Everybody wins there by how much FLIP they earned."""
+  6. FLIP buys tickets once a level is full, up to 12% of the target. The rest goes for the BAF and the Decimator. Everybody wins there by how much FLIP they earned.
+     day() spends your FLIP like that too. To keep it for later, take it out with x = p.flips.pop('me', 0) before each p.day(). g.flip_tickets('me', n) gives you n tickets for it, once a level is full."""
 import math, random, copy, statistics
 from collections import defaultdict, deque
 import pool_rules as R
@@ -73,9 +74,9 @@ class Opponents:
         self.full_of = deque([1.0] * 10, 10)            # and what all their tickets cost, next to the target
         self.targets = deque([x['target'] for x in R.first_ten(0)[1][1:]], 11); self.lengths = deque([9.0] * 20, 40)      # levels 11 to 50 take about 9 days each in test games, not the 5 days of levels 1 to 10
         self.to_come = [.0] + [.25] * 99                 # tickets still to come before a level opens that's d levels away, next to its target
-        self.during = .45                               # tickets that come while a level is on sale, next to its target
+        self.came = deque([.45] * 10, 10); self.during = .45                               # tickets that come while a level is on sale, next to its target
         self.by_day = [.3, .1, .05] + [.02] * 5 + [0.0] * 37; self.today = [0.0] * 45       # tickets smart money buys on each day of a level, next to its target
-        self.long = 0.0; self.flow = [40.0] * 30        # what smart money puts into luckboxes and passes: in all, and on each of the last 30 days
+        self.long = self.before = 0.0; self.flow = [40.0] * 30        # what everybody but the gamblers puts into luckboxes and passes: in all, until yesterday, and on each of the last 30 days
         self.flips = defaultdict(float, {'smart money': 50.0, 'gamblers': 5.0}); self.coin = .25; self.coin_in = self.coin_out = 0.0      # FLIP everybody earned lately, by what it buys in ETH; what it really brings next to that
         self.book = {}; self.said = {}; self.up, self.down, self.right = [5.0] * 100, [5.0] * 100, [1.0] * 100; self.streaks = self.owed = 0.0; self.many = self.makes = self.real = 1.0; self.rate = ASK; self.hoped = self.quick_in = 0.0; self.won = [3.0, 3.0]; self.crew = []; self.busy = deque(maxlen=10); self.first = R.first_ten(0)[1]; d = -sum(x['days'] for x in self.first)
         for x in self.first:
@@ -118,12 +119,12 @@ class Opponents:
     def box(self, who, eth, wallets=1):
         """Luckboxes, spread over this many wallets."""
         ret = self.returns(who, eth, wallets); self.boxed[who, self.g.sale()] += eth
-        self.g.box(who, eth, ret); self._paid(who, eth, eth * (ret * COIN + (who != 'gamblers') * self.refer(who, wallets))); self.long += eth * (who == 'smart money')
+        self.g.box(who, eth, ret); self._paid(who, eth, eth * (ret * COIN + (who != 'gamblers') * self.refer(who, wallets))); self.long += eth * (who != 'gamblers')
         if who == 'gamblers': self.flips['smart money'] += .20 * eth; self.coin_in += .20 * eth
     def passes(self, who, n, single=False):
         """Whale passes, 4 ETH each. Every five bring a sixth. Half a ticket on each of the next 100 levels per pass. They pay 20% to whoever referred you, and half of that when you buy five or more at once."""
         L = self.g._open_level(); self.g.whale(who, n, 1.0); self.owns[who][L] = self.owns[who].get(L, 0) + n
-        self._paid(who, 4.0 * n, 4.0 * n * (.1 * COIN + (.2 if single or n < 5 else .1))); self.long += 4.0 * n * (who == 'smart money')
+        self._paid(who, 4.0 * n, 4.0 * n * (.1 * COIN + (.2 if single or n < 5 else .1))); self.long += 4.0 * n * (who != 'gamblers')
 
     # ---- rule 4: what they expect
     def look(self):
@@ -160,7 +161,7 @@ class Opponents:
         """What x ETH of tickets get back for each ETH, over both ways the level can end (rule 4)."""
         r, e = self.play_on(x); d = e if r == 'dead' else self.if_it_dies(x) if risk else None
         if r == 'dead': e = self.play_on(x, True)[1]
-        return e if d is None else e * (1 - risk) + d * risk
+        self.lives, self.ends = (e, 0.0) if d is None else (e * (1 - risk), d * risk); self.filled = e; return self.lives + self.ends
     def chance(self, x=0.0):
         """The chance that this level dies, in smart money's eyes, once it has bought x ETH of tickets."""
         g = self.g
@@ -184,13 +185,13 @@ class Opponents:
     # ---- everybody else plays
     def day(self):
         """Everybody else plays, then the day ends. Returns 'drip', 'full', 'jackpot', 'level done' or 'dead'."""
-        g = self.g; L = g.sale(); f = self.luck() * self.targets[-2] * self.many; long = self.long
+        g = self.g; L = g.sale(); f = self.luck() * self.targets[-2] * self.many
         self.gamble(f); self.streaks += self.streak()
         if g.last_day(): self.rescue()
         else: self.invest(); self.quick()
         self.join()
         if L not in self.said: self.look(); self.said[L] = self.t, [self.guess_win(i) * self.now(i, self.rate) for i in range(100)]      # what they expect after the first day's buying
-        self.flow.append(self.long - long)
+        self.flow.append(self.long - self.before); self.before = self.long      # also what you and your copiers did before this
         if (g.full or g.N > g.target_wei()) and not self.flip_used: self.use_flip()
         all_ = sum(self.flips.values()); g.flip_prizes = {w: x / all_ for w, x in self.flips.items() if x > 0}; before = g.tickets(L); done = len(g.log); held = g.tickets(L + 1)
         end = g.next_day(); self.t += 1; self.settle(L)
@@ -208,10 +209,10 @@ class Opponents:
         if g.full or g.jackpot is not None: return
         while x > max(.0005 * T, .05) and g.N <= g.target_wei() and self.can_bet():
             risk = self.chance(x)
-            says = self.ticket_makes(x, risk); self.makes = says * self.real + .3 * self.coin * (1 - risk)
+            says = self.ticket_makes(x, risk); self.makes = self.lives * self.real + self.ends + .3 * self.coin * (1 - risk)
             had = self.spent['smart money']
             if self.makes >= self.enough(): self.buy('smart money', x)
-            got = self.spent['smart money'] - had; self.hoped += says * got; self.today[min(g.day, 44)] += got / T
+            got = self.spent['smart money'] - had; self.hoped += self.filled * got; self.today[min(g.day, 44)] += got / T
             if got < x / 2: x /= 2
         if g.day == 0 and g.N <= g.target_wei(): self.guess = self.eth if self.play_on(.05)[0] != 'dead' else None; self.guess = self.guess and self.eth
     def rescue(self):                                   # rule 5: one luckbox order for all that's missing. On the last day all of it counts for the level, with 25% extra tickets
@@ -220,7 +221,8 @@ class Opponents:
         top = self.top_for(miss)
         h = g.clone(True); h.box('me', miss, top); h.buy('me', .02); h.cash['me'] = 0.0
         while h.next_day() not in ('dead', 'level done'): pass
-        makes = h.cash['me'] / (miss + .02) + self.refer('smart money') * self.coin + top * (TICKETS * 1.25 * sum(s * self.win(i, top * TICKETS * 1.25 * s * miss) * self.now(i, self.rate) for i, s in enumerate(SPREAD) if i) + CASH + COIN * self.coin)
+        now = h.cash['me'] / .02                        # what a ticket for this level brings once it's saved. The luckboxes bring some of those too
+        makes = (h.cash['me'] + miss * top * TICKETS * 1.25 * SPREAD[0] * now) / (miss + .02) + self.refer('smart money') * self.coin + top * (TICKETS * 1.25 * sum(s * self.win(i, top * TICKETS * 1.25 * s * miss) * self.now(i, self.rate) for i, s in enumerate(SPREAD) if i) + CASH + COIN * self.coin)
         later = sum(sum(x for w, x in g.tix[L + i].items() if w not in ('me', 'protocol')) * price(L + i) * self.win(i) * self.now(i, self.rate) for i in range(1, 100))      # everybody's, also your copiers'. Yours don't count: you might not help
         flip = sum(x for w, x in self.flips.items() if w != 'me') * self.coin      # and everybody's FLIP, by what it wins back in ETH. It's worth nothing either once the game ends
         why = 'good bet' if makes >= self.enough() else 'to save later tickets' if later + flip >= SAVE * miss * (1 - makes) else None
@@ -239,7 +241,7 @@ class Opponents:
     def use_flip(self):                                 # rule 6
         g = self.g; L = g.sale(); eth = min(FLIP * g.target(), sum(self.flips.values())); all_ = sum(self.flips.values()) or 1; self.flip_used = True
         if g.jackpot is not None and L % 100 == 0: return
-        for w, x in list(self.flips.items()): g.flip_tickets(w, eth * x / all_ / price(L)); self.flips[w] -= eth * x / all_
+        for w, x in list(self.flips.items()): g.flip_tickets(w, eth * x / all_ / price(L)); self.flips[w] = max(self.flips[w] - eth * x / all_, 0.0)
         self.coin_out += eth * .8 * sum(e + .8 * m for e, m in self.wins) / len(self.wins)      # they miss the daily draws, about a fifth of what a ticket wins
     def open_level(self):
         g = self.g; L = g.sale(); T = g.target(); self.targets.append(T); self.opened = self.t; self.bought.clear(); self.at_start = g.tickets(L); self.book[L] = [g.tickets(L + i) * price(L + i) for i in range(100)]
@@ -260,14 +262,14 @@ class Opponents:
         self.rows.append(dict(level=L, target=round(T, 1), days=days, next=round(g.next, 1), future=round(g.future, 1), gamblers=round(self.bought['gamblers'], 1), smart_money=round(self.bought['smart money'], 1), others=round(sum(v for w, v in self.bought.items() if w not in ('gamblers', 'smart money')), 1), day1_ticket=round(eth + .8 * more, 2), last_day=self.last_day))
         if g.dead: return
         for d in range(min(g.log[-1]['days'] + 1, 45)): self.by_day[d] += .15 * (self.today[d] - self.by_day[d])
-        self.wins.append((eth, more)); self.full_of.append(tickets * price(L) / T); self.during += .15 * (max(tickets - self.at_start, 0) * price(L) / T - self.during); self.lengths.append(days)
+        self.wins.append((eth, more)); self.full_of.append(tickets * price(L) / T); self.came.append(max(tickets - self.at_start, 0) * price(L) / T); self.during = statistics.median(self.came); self.lengths.append(days)
         self.coin += .15 * (min(self.coin_out / max(self.coin_in, 1e-9), 1) - self.coin); self.coin_out *= .8; self.coin_in *= .8
         for w in self.flips: self.flips[w] *= .8        # FLIP counts for the BAF and the Decimator for about five levels
         self.learn(L); self.open_level()
     def tickets_won(self, L):                           # what smart money's tickets for this level really won, next to what it had hoped for. A millionth of them goes by another name, to see it
         g = self.g; self.paid_back = None; x, h = self.quick_in, self.hoped; self.quick_in = self.hoped = 0.0; self.look()
         if x > 0: eth = (g.cash['slice'] + sum(g.tix[L + i].get('slice', 0.0) * price(L + i) * self.win(i) * self.now(i, self.rate) for i in range(1, 100))) / 1e-6 / x; self.paid_back = eth + .3 * self.coin
-        if h > 0: self.won = [.85 * self.won[0] + eth, .85 * self.won[1] + h / x]; self.real = self.won[0] / self.won[1]
+        if x > 0 and h > 0: self.won = [.85 * self.won[0] + eth, .85 * self.won[1] + h / x]; self.real = self.won[0] / self.won[1]
         g.cash['slice'] = 0.0
         for d in g.tix.values(): d.pop('slice', None)
     def learn(self, L):                                 # what this level's tickets really won, next to what they had expected 1 to 99 levels before. Recent levels count more

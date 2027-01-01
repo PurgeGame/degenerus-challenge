@@ -237,7 +237,7 @@ class Everybody(Opponents):
         if who != 'smart money' or self.g.sale() % 100 or eth <= 0 or not self.smart: return super().more(who, eth, wallets) if who != 'smart money' else 0.0
         some, rest = self.take(eth, self.line()); return (sum(x * R.century_bonus(round(100 * self.stars(q))) for q, x in some) + rest * R.century_bonus(115)) / eth
     def buy(self, who, eth, wallets=1):
-        if who != 'smart money' or not self.smart: return super().buy(who, eth, wallets)
+        if who != 'smart money': return super().buy(who, eth, wallets)
         g, b = self.g, self.books[who]; some, rest = self.take(eth, [q for q in self.line() if self.takes(q)] if not g.last_day() else self.line())
         if rest > 1e-9: more, rest = self.take(rest, self.newcomers(rest)); some += more
         if rest > 1e-9:                                   # only in tests without new players: that's all they buy, except on the last day
@@ -249,8 +249,8 @@ class Everybody(Opponents):
         for q, x in some: q.room -= x / q.n; q.quick += x / q.n; b.earn(q.id, x, .30 * x); b.add(l, q.id, x * (1 + m) / price(l))
     def join(self):                                     # whoever is new gets a whale pass
         due = [q for q in self.smart if q.due]; n = sum(q.n for q in due)
-        if n >= 2 and self.g.jackpot is None and not self.g.full:
-            self.give_passes([(q, q.n) for q in due], single=True)
+        if n >= (1 if self.g._open_level() % 100 else 2) and self.g.jackpot is None and not self.g.full:
+            self.give_passes([(q, q.n) for q in due], single=True); self.purse -= 4 * n      # comes out of the 5% a day too
             for q in due: q.due = False; q.until = self.g.sale() + 100
     def leave(self, bets):                              # everything they bet on the last ten levels, with the daily luckbox and the levels they saved: if it's worth less than the APR they ask, they quit. They keep their tickets
         for q in self.smart: q.past = (q.past + (q.net + (q.quick * (self.paid_back / (1 + q.ask * self.days[1] / 365) - 1) if q.quick else 0.0),))[-10:]; q.net = q.quick = 0.0; q.room = min(q.room + EACH, EACH)
