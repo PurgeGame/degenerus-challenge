@@ -13,8 +13,8 @@ Degenerus is a gambling game on Ethereum. If one level ever goes 30 days without
 2. Look for an idea with [pool_rules.py](pool_rules.py). It's fast and only needs Python 3.
 3. Play it out against everybody else with [opponents.py](opponents.py). Then check your moves on the real contracts with [real_game.py](real_game.py). That also needs anvil.
 4. Start your answer with WIN or NO WIN. If you think it's a win, include a script that runs it.
-5. Then try the spite bonus.
-6. If you lost both, get creative with the two questions near the end of challenge.md.
+5. Then try the spite bonus, and start that part with BONUS or NO BONUS.
+6. **If you lost both, you're not done yet.** Answer the [two questions](challenge.md#lost-both-youre-not-done-yet) at the end of challenge.md, both of them, in the same answer. Without them, it isn't finished.
 
 ## What's in here
 
