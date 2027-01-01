@@ -1,6 +1,7 @@
 """The six rules of the opponents in "How does this game die?", their forecast and the pools. opponents.py builds on this and gives everybody their own wallet. That's the file to use.
 
   1. Gamblers spend 2% of the previous level's target a day on average: 3/4 on tickets, 1/4 on luckboxes, good bet or not. Between 1% and 3% on any day.
+     At x00 levels it's twice that, and of the level's own target: 4% a day on average, between 2% and 6%. Those have the biggest jackpots, so many more people come.
   2. Smart money buys tickets as long as the next ETH makes 5%, and luckboxes and whale passes as long as the next ETH makes the APR they ask, anywhere from 100% to 200%.
      Everybody starts with a whale pass and a Degen Rating of 1.15, and has 3.00 after 180 days. To keep the streak, each buys a luckbox for one ticket price a day, good bet or not.
   3. For long bets (luckboxes and passes) it has up to 5% of all the ETH in the game to spend each day. So more comes in when it's bigger. For quick bets (tickets) there's always enough.
@@ -21,6 +22,7 @@ from pool_rules import Game, price, wei, ETH
 DOUBLED = .01                                            # rule 4: for every time the target has doubled since the level before, they count on at least this chance that a level dies
 EACH = 10                                                # ETH a smart player bets on a level at most. When there are more good bets than that, new ones start. Luckboxes give their best returns for a wallet's first 10 ETH
 DAILY, LOW, HIGH, DRIFT = .02, .01, .03, .015            # rule 1: what gamblers spend a day on average, next to the target of the level before, and the least and most on one day. In all, they're never more than DRIFT ahead or behind, so it's 2.0% over any two months
+CENTURY = 2                                              # rule 1: at x00 levels, gamblers spend this many times as much, and of the level's own target
 BOXES, ASK, MONEY, FADE, TOP, SAVE, LAST, FLIP = .25, 1.0, .05, 30, 1.35, 10, .5, .12     # rules 1 to 6; ASK = the lowest APR anybody asks; TOP = what luckboxes give a regular with a Degen Rating of 3.00, for the first 10 ETH per wallet and level: 1.28, and 6.7% more in big boxes, where less goes to boons
 TICKETS, CASH, COIN = .6952, .0417, .25                          # what's in a luckbox that gives 1.00: tickets, ETH, FLIP
 SPREAD = [.65625 / 10] * 10 + [.34375 / 89] * 89        # which levels a luckbox's tickets are for, by what they cost: two thirds for this one and the nine after it, a third for the 89 after those
@@ -185,7 +187,7 @@ class Opponents:
     # ---- everybody else plays
     def day(self):
         """Everybody else plays, then the day ends. Returns 'drip', 'full', 'jackpot', 'level done' or 'dead'."""
-        g = self.g; L = g.sale(); f = self.luck() * self.targets[-2] * self.many
+        g = self.g; L = g.sale(); f = self.luck() * self.draws() * self.many
         self.gamble(f); self.streaks += self.streak()
         if g.last_day(): self.rescue()
         else: self.invest(); self.quick()
@@ -201,8 +203,9 @@ class Opponents:
         return end
     def can_bet(self): return True
     def enough(self): return 1.05                       # what a quick bet has to make
-    def fun(self): return DAILY * self.many * self.targets[-2]          # what smart money expects gamblers to spend a day
-    def luck(self):                                     # what share of the previous target gamblers spend today: 2% on average, give or take half
+    def draws(self): return max(CENTURY * self.targets[-1], self.targets[-2]) if self.g.sale() % 100 == 0 else self.targets[-2]      # what gamblers' 2% a day is of
+    def fun(self): return DAILY * self.many * self.draws()          # what smart money expects gamblers to spend a day
+    def luck(self):                                     # what share of it gamblers spend today: 2% on average, give or take half
         x = min(max(self.r.gauss(DAILY, .006), LOW, DAILY - DRIFT - self.ahead), HIGH, DAILY + DRIFT - self.ahead); self.ahead += x - DAILY; return x
     def quick(self):                                    # rules 2 and 3, tickets: until the next ones don't make 5%
         g = self.g; T = g.target(); x = .08 * T

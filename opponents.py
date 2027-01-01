@@ -133,7 +133,7 @@ class Everybody(Opponents):
     # ---- rule 1
     def gamble(self, eth):
         if eth <= 0: return
-        g, r, b, L, T = self.g, self.cr, self.books['gamblers'], self.g.sale(), self.t; grow = (self.targets[-2] / FIRST) ** .25; mean = BET * math.exp(SIZES ** 2 / 2) * grow
+        g, r, b, L, T = self.g, self.cr, self.books['gamblers'], self.g.sale(), self.t; grow = (self.draws() / FIRST) ** .25; mean = BET * math.exp(SIZES ** 2 / 2) * grow
         many = max(eth / mean, 2); k = max(2, min(MOST, round(many))); each = many / k       # that many people, as k wallets that stand for `each` of them
         self.regulars = [q for q in self.regulars if r.random() > QUITS]; back = [q for q in self.regulars if r.random() < STAYS]; r.shuffle(back); today = []; n = 0.0
         for q in back:
