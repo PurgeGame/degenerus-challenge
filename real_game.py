@@ -33,11 +33,13 @@ def keccak(b):                                 # Ethereum's hash, to call functi
                 if r & 1: A[0] ^= 1 << (2**j - 1)
                 r = (r << 1) ^ (0x171 if r & 128 else 0)
     return b''.join(a.to_bytes(8, 'little') for a in A[:4])
-def enc(sig, args):                            # numbers, addresses, true/false, bytes32 and lists of them (no strings, bytes or structs)
+def enc(sig, args):                            # numbers, addresses, true/false, bytes32 and lists of them and bytes (no strings or structs)
+    if not sig: return '0x'                    # just send ETH
     if sig not in SEL: SEL[sig] = '0x' + keccak(sig.encode())[:4].hex()
     word = lambda a: format(int(a, 16) % 2**256 if isinstance(a, str) else int(a) % 2**256, '064x'); head = tail = ''
     for a in args:
-        if isinstance(a, (list, tuple)): head += word(32 * len(args) + len(tail) // 2); tail += word(len(a)) + ''.join(map(word, a))
+        if isinstance(a, bytes): head += word(32 * len(args) + len(tail) // 2); tail += word(len(a)) + a.hex() + '00' * (-len(a) % 32)
+        elif isinstance(a, (list, tuple)): head += word(32 * len(args) + len(tail) // 2); tail += word(len(a)) + ''.join(map(word, a))
         else: head += word(a)
     return SEL[sig] + head + tail
 
@@ -113,6 +115,8 @@ class Real:
             name = next((k for k, v in SEL.items() if out.startswith(v)), out[:10]); raise Reverted(name)
         self.spent[who] = self.spent.get(who, 0) + wei_ / ETH
         return r
+    def vault(self, sig, args=(), eth=0, to=None):      # only for the spite bonus: play for the vault, with the vault's own ETH. Its account is number 1
+        return self.send(self.owner, 'playerAction(address,bytes,uint256)', (to or self.game, bytes.fromhex(enc(sig, args)[2:]), round(eth * 10**9) * 10**9), to=self.info['VAULT'])
     def wallet(self, eth):
         a = '0x' + hashlib.sha256(('wallet%d' % len(self.spent) + str(self.n)).encode()).hexdigest()[:40]
         self.rpc('anvil_setBalance', a, hex(round(eth * 10**9) * 10**9)); self.rpc('anvil_impersonateAccount', a); return a

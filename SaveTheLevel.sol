@@ -6,6 +6,7 @@ interface IGame {
     function jackpotPhase() external view returns (bool);
     function rngLocked() external view returns (bool);
     function livenessTriggered() external view returns (bool);
+    function gameOver() external view returns (bool);
     function prizePoolTargetView() external view returns (uint256);
     function nextPrizePoolView() external view returns (uint256);
     function currentDayView_g542950() external view returns (uint24);
@@ -27,9 +28,9 @@ interface IGame {
 contract SaveTheLevel {
     IGame public immutable GAME;
     uint256 public constant MIN = 0.1 ether;
-    uint256 private constant UNIT = 0.001 ether;       // luckbox sizes come in steps of this
-    uint256 private constant SMALLEST = 0.01 ether;    // the smallest luckbox
-    uint256 private constant LARGEST = 2_000 ether;    // the biggest one
+    uint256 public constant MAX = 2_000_000 ether;     // per player and level: 1,000 of the biggest luckboxes
+    uint256 public constant STEP = 0.01 ether;         // the smallest luckbox. Pledges and shares are whole steps of this
+    uint256 private constant BIGGEST = 2_000 ether;    // the biggest luckbox
     uint24 private constant LAST_DAY = 30;             // days after the level opens for tickets
     bytes32 private constant DAY_SLOT = bytes32(uint256(0));
     uint256 private constant DAY_SHIFT = 0;             // where the game keeps the day the level opened
@@ -43,7 +44,7 @@ contract SaveTheLevel {
     event Paid(uint24 indexed level, address indexed player, uint256 amount, bool ownAccount);
     event TakenBack(uint24 indexed level, address indexed player, uint256 amount);
 
-    error NotNow(); error TooSmall(); error ApproveFirst(); error NotEnough(); error Nothing(); error SendFailed();
+    error NotNow(); error WrongAmount(); error ApproveFirst(); error NotEnough(); error Nothing(); error SendFailed();
 
     modifier once() { if (busy != 1) revert NotNow(); busy = 2; _; busy = 1; }
 
@@ -66,43 +67,44 @@ contract SaveTheLevel {
         Level storage l = levels[level]; return (l.left, l.players.length);
     }
 
-    /// @notice Pledge the ETH you send. You can add more until the level is over.
+    /// @notice Pledge the ETH you send, in steps of 0.01 ETH. You can add more until the saving starts.
     function pledge() external payable once {
         (uint24 level, uint256 need) = missing();
         if (need == 0 || levels[level].next != 0) revert NotNow();
-        if (msg.value < MIN) revert TooSmall();
+        uint256 mine = pledged[level][msg.sender];
+        if (msg.value < MIN || msg.value % STEP != 0 || mine + msg.value > MAX) revert WrongAmount();
         if (!_approved(msg.sender)) revert ApproveFirst();
-        if (pledged[level][msg.sender] == 0) levels[level].players.push(msg.sender);
-        pledged[level][msg.sender] += msg.value; levels[level].left += msg.value;
+        if (mine == 0) levels[level].players.push(msg.sender);
+        pledged[level][msg.sender] = mine + msg.value; levels[level].left += msg.value;
         emit Pledged(level, msg.sender, msg.value);
     }
 
     /// @notice On the last day, buy what's missing. Anybody can call it. With a lot of players, call it again until the level is full.
+    /// @dev Everybody's share is rounded up to a whole step, and pledges are whole steps, so a share never costs more
+    ///      than the pledge. After each player, the pledges that are left still cover what's still missing. So it
+    ///      doesn't matter how many players one call handles, and once it has started, it can always be finished.
     function save(uint256 maxPlayers) external once {
         (uint24 level, uint256 need) = missing(); Level storage l = levels[level];
         if (need == 0 || !isLastDay() || GAME.rngLocked()) revert NotNow();
-        if (l.left < need + (l.players.length - l.next) * UNIT) revert NotEnough();      // with room for rounding
+        if (l.left < need) revert NotEnough();
         uint256 end = l.players.length; if (maxPlayers < end - l.next) end = l.next + maxPlayers;
         uint256 i = l.next;
         for (; i < end && need != 0; ++i) {
-            address player = l.players[i]; uint256 has = pledged[level][player]; bool last = i + 1 == l.players.length;
-            uint256 pay = need >= l.left ? has : need * has / l.left;
-            pay = last ? (pay + UNIT - 1) / UNIT * UNIT : pay / UNIT * UNIT;      // whole steps, and the last player fills the rest
-            if (pay < SMALLEST) pay = SMALLEST;
-            if (pay > has) pay = has / UNIT * UNIT;
+            address player = l.players[i]; uint256 has = pledged[level][player];
+            uint256 pay = (need * has + l.left * STEP - 1) / (l.left * STEP) * STEP;      // the same share for everybody, rounded up
             l.left -= has; pledged[level][player] = has - pay;
-            bool own = _approved(player);
-            GAME.purchaseOrderFor{value: pay}(own ? GAME.walletIdOf_g3120(player) : 0, 0, _order(pay), 0, 0, false);
+            bool own = _approved(player); uint32 id = own ? GAME.walletIdOf_g3120(player) : 0;
+            if (pay >= BIGGEST) _buy(id, pay / BIGGEST, BIGGEST);
+            if (pay % BIGGEST != 0) _buy(id, 1, pay % BIGGEST);
             emit Paid(level, player, pay, own);
             (, need) = missing();
         }
         l.next = i;
     }
 
-    /// @notice Get back what wasn't used, once the level is full or the game is over.
+    /// @notice Get back what wasn't used, once the next level has started or the game is over.
     function takeBack(uint24 level) external once {
-        (uint24 now_, uint256 need) = missing();
-        if (level == now_ && need != 0) revert NotNow();
+        if (level > GAME.currentLvl() && !GAME.gameOver()) revert NotNow();
         uint256 x = pledged[level][msg.sender]; if (x == 0) revert Nothing();
         pledged[level][msg.sender] = 0;
         emit TakenBack(level, msg.sender, x);
@@ -114,9 +116,9 @@ contract SaveTheLevel {
         if (id != 0) { address payee; (, payee, ok) = GAME.resolveAccount_g7029(id, address(this)); ok = ok && payee == player; }
     }
 
-    /// @dev count | custom size | size in steps
-    function _order(uint256 pay) private pure returns (uint256) {
-        uint256 count = (pay + LARGEST - 1) / LARGEST;
-        return count | (3 << 7) | (pay / count / UNIT << 9);
+    /// @dev The order is count (low 7 bits) | custom size | size in steps of 0.001 ETH | count (high 3 bits). It costs exactly what we send.
+    function _buy(uint32 id, uint256 count, uint256 size) private {
+        uint256 order = (count & 127) | (3 << 7) | (size / 0.001 ether << 9) | (count >> 7 << 30);
+        GAME.purchaseOrderFor{value: count * size}(id, 0, order, 0, 0, false);
     }
 }

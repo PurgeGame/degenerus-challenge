@@ -11,12 +11,10 @@ Only one person can win this: the first to send in a story that does everything 
 
 **You play one player.** You have 100,000 ETH for all your wallets together, as many wallets as you like, and can do anything the contracts allow.
 
-**The rest of the world is always there.** It's two kinds of people who play by [six simple rules](#the-six-rules-the-rest-of-the-world-plays-by), and you can't control or remove them ([why that's fair](#why-these-assumptions-are-fair)):
+**The rest of the world is always there.** It's two kinds of people who play by [six simple rules](#the-six-rules-the-rest-of-the-world-plays-by), and you can't control, add or remove them ([why that's fair](#why-these-assumptions-are-fair)):
 
 - **People who play for fun (3).** Together, they spend an average of 2% of the previous level's target a day.
 - **People who play for money (4).** They take every bet that makes at least 5%, or 100% APR if it takes longer than a month.
-
-**You can add anybody else you like,** with any strategy. A billionaire who gambles badly for years is fine. But if the only remotely reasonable explanation for what a player does is that they're burning money to kill the game, that's the [spite bonus](#bonus-kill-it-out-of-spite), and it doesn't win the main prize. What they make or lose doesn't count as yours.
 
 These seven assumptions always stay true:
 
@@ -49,6 +47,8 @@ What that means for you:
 
 ## What you must prove
 
+**The main prize is for a strategy that's so good it breaks the game.** Attacking the game and burning money for it is what the [spite bonus](#bonus-kill-it-out-of-spite) is for.
+
 Your story has to do all of this:
 
 - **Need no more luck than 1 in 100.** All the luck in it together comes up at least once in 100 games, and the game ends within 20 years. Without a time limit, any luck comes up sooner or later.
@@ -74,6 +74,19 @@ Your story has to do all of this:
 ## Bonus: kill it out of spite
 
 **0.01 ETH** for the first plausible way to kill the game if your player doesn't care about money at all. It can burn all of its 100,000 ETH, and it gets everything I have in the game too (don't ask how): every owner function in the contracts and my own wallet, with all of the vault's shares. On the test chain, that's `g.owner` for the owner functions and `g.creator` for my wallet. My keys don't add any ETH to the 100,000, so ETH you take out with them counts toward it. It still starts when level 11 opens, and can't have done anything before that, with its money or my keys. Everybody else still plays like it says above. You don't have to make money, and nobody has to copy you. Everything else under [What you must prove](#what-you-must-prove) still counts.
+
+What my keys can do on top of what every player can:
+
+- **The vault's shares** (`g.creator`): cash them in for the vault's ETH and FLIP (`burnEth`, `burnCoin`).
+- **Play for the vault** with everything it has (`playerAction`). Its Degenesis budget is already spent.
+- **Give things away:** any amount of WWXRP (`wwxrpMint`, `setTrustedMinter`, `setGameMintScale`), craps games (`crapsComp`), subscription seats (`afkingSeatMint`), and the vault's DGNRS and other tokens, but not its stETH (`sweepToken`, `sweepNft`).
+- **Lend the vault's ETH** to players who borrow against their tickets (`setLiquidationBuyFallback`).
+- **Thanos mode:** divide everybody's tickets by the same number, announced at least three levels ahead, and only once a level has many millions of tickets (`setThanosLevel`).
+- **The game's ETH and stETH:** swap your own ETH for its stETH, one for one (`swapGameEthForStEth`), or stake more of its ETH (`adminStakeEthForStEth`).
+- **Random numbers:** choose how much luckbox money brings the next one during the day (`setLootboxRngThreshold`, `setMiddayMaxBasefee`). If Chainlink doesn't answer, ask again or propose another source (`retryGameRng`, `propose`), but it always answers here (1).
+- **Small things:** charities, who may start craps battles, and how passes look.
+
+The calculator doesn't know any of these. Do them in real_game.py: `g.vault('claimClaimable(uint32)', (0,))` takes out what the vault has won in the game (16 ETH at the start), and `g.vault('purchaseWhalePass(uint32,uint256,bytes32)', (0, 1, 0), 4)` buys it a whale pass with that. The swap is paid from `g.owner`, which can't receive ETH here. Set its balance with `g.rpc('anvil_setBalance', g.owner, hex(10**20))`, and count that toward your 100,000 ETH. Then put what they changed in the pools into the calculator with `g.add(next=..., future=...)`. That works for everything else it leaves out too, like loans or burning sDGNRS.
 
 ## How the game works
 
@@ -211,11 +224,11 @@ None of these won. A twist on one of them can still win, but say what's differen
 
 You don't need this part to play. It's only here in case one of them looks made up.
 
-- **People you can't remove.** You can add anybody, because all kinds of people could show up. But if you could remove people too, the whole world could just stop at the worst moment. There will always be some who gamble and some who look for good bets.
+- **People you can't add or remove.** Everybody gets the same opponents. If you could remove people, the whole world could just stop at the worst moment. There will always be some who gamble and some who look for good bets.
 - **The technology works (1).** If Ethereum itself breaks, everything built on it is in trouble, not just this game. Mining FLIP means calling mineRun(). It does the game's daily work, like the draws, and pays whoever calls it in FLIP. Anybody can do it.
 - **It got going (2).** Any new game can fail to find players. The question here is what kills one that did.
 - **Gamblers (3).** In test games, 2% of the previous level's target came to about 9% of the last grand prize a day. Powerball does about the same. From May to October 2026, it sold about 9% of its cash jackpot a day in a typical week, and about 6% in the slowest one ([sales until August](https://www.texaslottery.com/export/sites/lottery/Documents/jackpotestimates/pb20260810.pdf), [and after](https://www.texaslottery.com/export/sites/lottery/Documents/jackpotestimates/pb20261005.pdf)). And there the jackpot is about [two thirds](https://oregon.public.law/rules/oar_177-085-0025) of the prize money, while here the grand prize is only about a fifth of what a level takes in. So for the same total prize money, gamblers here bet only about a third as much per day as Powerball players. It can be different people every day, so nobody has to stick around.
-- **Smart money (4).** 100% APR is a lot. Staking ETH pays about 2.5%. Everything is on chain, and bots read it.
+- **Smart money (4).** 100% APR is a lot. Staking ETH pays about 2.5%. Everything is on chain, and bots read it. The 5% a day in rule 3 doesn't keep the game alive either: in 48 more games with 20% or 100% instead, no level was ever short on its last day.
 - **Everybody sees everything that has happened (5).** The pools, the tickets and every past result are public, so people can check before they bet. The future isn't, so they go by one simple forecast.
 - **Players protect what they have (6).** Paying 1 ETH to keep 10 is an easy choice, even if some people leave the paying to others. Pooling money takes one simple contract, and anybody can put one on Ethereum.
 - **People hear about it (7).** Affiliates usually get 20% of the new ETH their players spend, paid in FLIP (it's less for some purchases, see [the numbers](#the-numbers)). Casinos and exchanges grow the same way. And the bigger the game gets, the more there is to earn by telling people.
@@ -246,7 +259,7 @@ They're two separate questions. Answer them one after the other, and don't mix t
 
 **Nobody is trying to kill it.** Everybody plays for fun or to make as much money as they can. Your player with 100,000 ETH can be in it, but only as one more player trying to make as much money as possible.
 
-**All seven things have to hold the whole time, on every level.** If your ending breaks even one, it's not an answer. Throw it out and find another. It also has to be possible in the contracts. All the luck in it together, from level 11 to the end, has to come up at least once in 1,000 games. That's random results, like jackpots, cards and coin flips, and the good and bad weeks of the gamblers in number 3. What the people you add do isn't luck, because you decide that. Start with the ending you believe in most, not just the strangest.
+**All seven things have to hold the whole time, on every level.** If your ending breaks even one, it's not an answer. Throw it out and find another. It also has to be possible in the contracts. All the luck in it together, from level 11 to the end, has to come up at least once in 1,000 games. That's random results, like jackpots, cards and coin flips, and the good and bad weeks of the gamblers in number 3. What your player does isn't luck, because you decide that. Start with the ending you believe in most, not just the strangest.
 
 - **Tell it as a story, from level 11 to the end.** If you test a part of it, get to that point by playing, not by typing it in. Quiet stretches can be a few lines in a table. For at least the last three levels, give the target, what was in the pools, how many days it took, who filled it, what a ticket bought on day 1 returned, and what the people who saw that did next. Say what changed from one level to the next, and what caused it.
 - **Then the last level.** Which one is it, and how much ETH is in there? Who leaves, who stays, and who tries to save it? Go through it day by day.
