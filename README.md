@@ -1,7 +1,7 @@
 # How does this game die?
 
 > [!IMPORTANT]
-> **This challenge is currently only open to my bros.** It'll be open to everybody soon. Until then, feel free to look around and try it, but only my bros can win.
+> **This challenge is currently only open to my bros.** It'll be open to everybody soon.
 
 Degenerus is a gambling game on Ethereum. If one level ever goes 30 days without reaching its target, the game is over. **Find a strategy that makes money and ends the game, by itself or because smart money copies it, and you win 0.1 ETH.** There's also 0.01 ETH for killing it out of spite, even if that burns all of your 100,000 ETH, and for that one you also get all of my keys in the test game.
 
