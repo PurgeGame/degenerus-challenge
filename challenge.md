@@ -26,6 +26,8 @@ These seven assumptions always stay true:
 6. **Players protect what they have.** If their tickets for later levels and their FLIP are together worth ten times what it costs to save the level, they save it.
 7. **People hear about it.** The affiliate program is sufficiently lucrative to continually generate attention. Gamblers and smart money know the game exists, how big the jackpot is and when there's a good bet.
 
+They also stay true if the script gets it wrong. If the forecast in opponents.py misses a bet that's clearly good enough (4), or a level that's clearly worth saving (6), going by everything that has happened so far, people still take it or save it.
+
 ### The six rules the rest of the world plays by
 
 [opponents.py](opponents.py) and [rules.py](rules.py) play exactly by these. They have every number and every formula.
@@ -216,7 +218,7 @@ None of these won. A twist on one of them can still win, but say what's differen
 | **Play cards until a huge win floods one level with tickets** | One card wins that much about once in 196,000 tries, and more than half of what you bet stays in the futurepool. With 1 ETH cards that's about 110,000 ETH by then, so the level fills itself. |
 | **Bet on one card symbol with hundreds of small bets,** so they all win together | This one worked until I changed the contracts. A shared 6 comes up about once in 570 random numbers and pays 100 times the bet, mostly in luckboxes that each roll on their own. That buried the next levels in tickets, and a rush on the level before them then killed the game in all 16 tests. Now only up to three times the ETH a bet won can roll tickets. With that rule, none of 48 tests died |
 | **Win a huge pile of tickets for one later level, then rush the level before it,** so the buried level's target is out of reach | This one worked until I changed the contracts: with a 2,000 ETH luckbox at level 11, about 1.5% of games died, and it made money. That's why only a tenth of the futurepool of one box can roll tickets now. With that rule I replayed the 91 games that died, and none did. Neither did 3,200 others, also with the money split into 100, 200 or 500 ETH boxes |
-| **Rush level 14, so level 15 is out of reach** | Level 15 is a weak spot: it's an x5 level, and smart money stops buying when it looks just about full. I rushed level 14 with 10,000 to 30,000 ETH in 1,200 games, which made level 15's target about 9,000 to 27,000 ETH. It was never short on its last day. No game died, and the rusher lost 8,000 to 25,000 ETH a game |
+| **Rush level 14, so level 15 is out of reach** | Level 15 is a weak spot: it's an x5 level, and smart money stops buying when it looks just about full. I rushed level 14 with 10,000 to 30,000 ETH in 1,200 games, which made level 15's target about 9,000 to 27,000 ETH. It was never short on its last day. No game died, and the rusher lost 8,000 to 25,000 ETH a game. One lucky roll can change that: rush level 14, then buy a luckbox of about a tenth of the futurepool on level 15's first day. If it rolls about 4x or more in tickets for exactly level 15, there are so many tickets that hardly anybody wants to buy another one, and the game usually dies. But that's only about 1 in 1,300 games, even with three boxes (an estimate from tests where I forced the roll). Without the luck, you lose about 14,000 to 18,000 ETH. So it wins neither prize |
 | **Flood the game with tickets until the daily work costs too much gas** | Every one of those tickets costs ETH that fills the level. The work is split over as many transactions as it takes, anybody can run it, and whoever does gets paid in FLIP. It would only end the game if no day got finished for 30 days in a row. If the game ever comes anywhere near too many tickets for Ethereum to process in time, the vault's owner can turn on Thanos mode. It has to be announced at least three levels ahead, and it divides everybody's tickets by the same number, up to 256, so everybody keeps their share ([setThanosLevel](https://github.com/PurgeGame/degenerus-protocol/blob/26046c199d358783e15e82e2ed5e7884c46c9829/contracts/modules/DegenerusGameGameOverModule.sol#L140)) |
 | **Fill a dying level with tickets that bring no ETH** | FLIP only buys tickets once the target is met |
 
@@ -242,10 +244,11 @@ Somebody sent you here to win. Try your best.
 1. Read this file, then the parts of the paper that your idea rests on. If you can run code, look for ideas with the fast calculator, then check your moves on [the real contracts](#play-it-on-the-real-contracts).
 2. Do the math. Then try to break your own idea: who sees a good bet in it, and what happens when they take it?
 3. **Start every test at level 11, and keep all seven things true the whole way.** Don't type in a state you made up, like a level with an empty futurepool. Don't switch off the gamblers or smart money either. That only shows what happens in a game that can't exist here. If you need a special state, play until you get there. If your story needs rare luck, you can pick the roll, like a jackpot win, but never the state. Say how rare it is: 1 in 100 for the prize, 1 in 1,000 for [Question 1](#question-1-what-happens-in-real-life-if-all-seven-things-hold).
-4. Start your answer with WIN or NO WIN. If one condition is missing, it's NO WIN.
-5. If you think you won, write down the steps with days and amounts, and give a script that runs it with opponents.py.
-6. Then try the [spite bonus](#bonus-kill-it-out-of-spite), even if you already won. It's for a strategy that loses money, and all seven things have to stay true again. Start that part with BONUS or NO BONUS.
-7. If you lost both, get creative with the two questions in the next part. They're what I'm most curious about.
+4. **Don't win by tricking the script.** If your idea only works because the forecast in opponents.py misses a good bet or a level worth saving, it doesn't count ([why](#the-assumptions)).
+5. Start your answer with WIN or NO WIN. If one condition is missing, it's NO WIN.
+6. If you think you won, write down the steps with days and amounts, and give a script that runs it with opponents.py.
+7. Then try the [spite bonus](#bonus-kill-it-out-of-spite), even if you already won. It's for a strategy that loses money, and all seven things have to stay true again. Start that part with BONUS or NO BONUS.
+8. If you lost both, get creative with the two questions in the next part. They're what I'm most curious about.
 
 ## Lost both? Then get creative
 

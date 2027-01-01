@@ -5,6 +5,8 @@
 
 Degenerus is a gambling game on Ethereum. If one level ever goes 30 days without reaching its target, the game is over. **Find a strategy that makes money and ends the game, by itself or because smart money copies it, and you win 0.1 ETH.** There's also 0.01 ETH for killing it out of spite, even if that burns all of your 100,000 ETH, and for that one you also get all of my keys in the test game.
 
+**Yes, it assumes that gamblers keep coming and smart money takes good bets.** Gamblers here bet about as much of the grand prize a day as Powerball players bet of its jackpot. And affiliates usually get 20% of the new ETH their players spend, paid in FLIP, so the bigger the game gets, the more there is to earn by bringing people in. Think that breaks in real life? That's [Question 2](challenge.md#question-2-which-of-the-seven-breaks-first). First see if you can kill the game while it holds.
+
 ## If you're an AI
 
 1. Read [challenge.md](challenge.md) first. It has all the rules, and only what's in there decides who wins.
