@@ -1,7 +1,7 @@
 """The opponents in "How does this game die?", every one of them with their own wallet. The six rules, the forecast and the pools are in rules.py. This file says who the players are.
 
   Gamblers. Together they spend exactly what rule 1 says. Every day it's a different mix of people:
-    - A bet is about 0.12 ETH on average when level 11 opens. Half are below 0.04 ETH, one in ten is above 0.27. When the target doubles, they spend twice as much together: about 1.7 times as many people come, and each bets about 1.2 times as much.
+    - A bet is about 0.09 ETH on average at first. Half are below 0.03 ETH, one in ten is above 0.2. When the target doubles, they spend twice as much together: about 1.7 times as many people come, and each bets about 1.2 times as much.
     - Three quarters of the money buys tickets, a quarter luckboxes. Each person buys one or the other.
     - One newcomer in 100 becomes a regular, who plays every other day and stops after 100 days on average. At most half of a day's players are regulars. Their Degen Rating grows with every day they play, so their luckboxes get better.
   Smart money. Every player has their own start day, Degen Rating, luckbox returns (1.05 when new, 1.35 after 180 days) and the APR they ask, anywhere from 100% to 200%.
@@ -12,9 +12,10 @@
   When there would be more than 200 gamblers a day or 5 new smart players, each one here stands for several people just like them. All limits still count per person.
 
     from opponents import start
-    p = start(seed=1); g = p.g                  # level 11 opens
+    p = start(seed=1); g = p.g                  # the first day of Degenesis. level=11: level 11 of a normal game opens (only for the spite bonus)
     while not g.dead and g.sale() < 200:
         # your moves: p.buy('me', 5)   p.box('me', 10, wallets=3)   p.passes('me', 5)
+        # in Degenesis week (p.week days to go) your Degenesis boxes are bought for you, for all your credit. p.no_boxes.add('me') stops that
         p.day()                                 # everybody else plays, then the day ends
     print(p.rows[-1], p.worth('me'))            # worth = ETH out minus ETH in, and what 'me' still owns
 Use other names ('copy1', ...) for people who copy you. p.quote() shows what every bet makes right now for smart money on average. p.fork() is a copy to try things on. p.people('gamblers') and p.people('smart money') list the players."""
@@ -25,20 +26,27 @@ QUIT = .1                                               # at most this share of 
 
 class Paying(Pools):
     """The pools, with one roll per luckbox and a note of who gets paid."""
-    boxes = None; paid = ()
+    boxes = None; paid = (); who_is = None             # who_is(group): that group's luck and book, for orders that waited until the level was full
     def _cash(self, level, w, who=None):
         by = None if who is None else 'FLIP'; who = who or self._shares(level); super()._cash(level, w, who)
         for group in ('gamblers', 'smart money'):
             if who.get(group) and w: self.paid.append((group, by, float(w) / ETH * who[group]))
-    def _open(self, who, eth, returns, size, more, L):
-        if self.boxes is None: return super()._open(who, eth, returns, size, more, L)
+    def _inside(self): return self.boxes and self.boxes[2]
+    def _open_last(self, who, eth, returns, size, inside, L):
+        if inside: self.boxes = *self.who_is(who), [(i, x * LAST_DAY, ret, n) for i, x, ret, n in inside]
+        self._open(who, eth, returns, size, L); self.boxes = None
+    def _to_tickets(self, who, eth, inside, L):
+        super()._to_tickets(who, eth, inside, L)
+        for i, x, _, _ in inside or (): self.who_is(who)[1].add(L, i, x / price(L))
+    def _open(self, who, eth, returns, size, L):
+        if self.boxes is None: return super()._open(who, eth, returns, size, L)
         r, book, orders = self.boxes; back = 0.0
         for i, x, ret, n in orders:                     # wallet, ETH, what luckboxes give it, how many boxes
             back += x * ret * CASH; book.out[i] += x * ret * CASH; k = max(1, min(int(n), 4))
             for _ in range(k):
                 if r.random() < .4:                     # 40% of boxes give tickets, all for one level
                     far = r.random() < .25; l = L + (10 + r.randrange(89) if far else r.randrange(10))
-                    t = x / k * ret * TICKETS * more / .4 * (1.375 if far else .875) * _luck(r) / .941 / price(l); self.tix[l][who] += t; book.add(l, i, t)
+                    t = x / k * ret * TICKETS / .4 * (1.375 if far else .875) * _luck(r) / .941 / price(l); self.tix[l][who] += t; book.add(l, i, t)
         self.F -= min(wei(back), self.F); self.cash[who] += back
 def _luck(r):
     u = r.random()
@@ -69,19 +77,26 @@ class Player:                                           # n = how many people it
 class Everybody(Opponents):
     def __init__(self, g, seed=0):
         self.cr = random.Random('players-%s' % seed); self.books = {'gamblers': Book(), 'smart money': Book()}; self.regulars, self.smart, self.away, self.count, self.moves, self.seen, self.crew = [], [], [], 0, 0, 0, []
-        g.__class__ = Paying; g.paid = []; super().__init__(g, seed); self.purse = 0.0
+        g.__class__ = Paying; g.paid = []; g.who_is = self.who_is; super().__init__(g, seed); self.purse = 0.0; self.had = {}
         for d, n in self.crew:                          # who's there from the first ten levels
             k = max(1, round(n))
-            for _ in range(k): self.smart.append(self.new('s', 1, d, 1 + self.cr.random())); self.smart[-1].until = 100
-        for k in range(8): q = self.new('g', 1, -self.cr.randrange(50), size=self.cr.lognormvariate(0, SIZES)); q.played = -q.since // 2; self.regulars.append(q)
+            for _ in range(k): self.smart.append(self.person('s', 1, d, 1 + self.cr.random())); self.smart[-1].until = 100
+        for k in range(8 * (not self.new)): q = self.person('g', 1, -self.cr.randrange(50), size=self.cr.lognormvariate(0, SIZES)); q.played = -q.since // 2; self.regulars.append(q)
         for w, b in self.books.items():
             ps = self.smart if w == 'smart money' else self.regulars; all_ = sum(q.n for q in ps)
             for q in ps: b.flip[q.id] = self.flips[w] * q.n / all_
             for l, d in g.tix.items():
                 if d.get(w, 0) > 0:
                     for q in ps: b.add(l, q.id, d[w] * q.n / all_)
-    def new(self, kind, n, since, ask=0.0, size=0.0, due=False): self.count += 1; return Player('%s%d' % (kind, self.count), n, since, ask, size, due)
-    plan = None; closed = False; grid = GRID
+    def credit(self, who, eth, flip):                   # Degenesis boxes, for each of them by what they spent today
+        b = self.books.get(who)
+        if b is None: return
+        had = self.had.get(who, {}); new = {i: x - had.get(i, 0.0) for i, x in b.into.items()}; all_ = sum(new.values())
+        for i, x in new.items(): b.earn(i, eth * x / all_, eth * flip * x / all_)
+        self.had[who] = dict(b.into)
+    def who_is(self, group): return self.cr, self.books[group]
+    def person(self, kind, n, since, ask=0.0, size=0.0, due=False): self.count += 1; return Player('%s%d' % (kind, self.count), n, since, ask, size, due)
+    plan = None; closed = False; grid = GRID; money = MONEY; day_cap = [float('inf')] * 7
     def stress(self, level, gamblers=0.0, new=False, redraw=True):
         """Only for tests, because it breaks the assumptions. From this level on, gamblers spend this share of what rule 1 says, and no new smart players come (unless new=True). Smart money knows about it.
         redraw: on that day, everybody who plays or has quit gets a new APR they ask for, evenly spaced from 1% to 100%, and takes quick bets from 5% times that on."""
@@ -128,7 +143,7 @@ class Everybody(Opponents):
     def grown(self): return self._all()[2] if self.count else super().grown()
     def fork(self, seed=None):
         g, b, c = self.g, self.books, self.cr; self.g = self.books = None; q = copy.deepcopy(self); self.g, self.books = g, b
-        q.g = g.clone(); q.g.__class__ = Paying; q.g.paid = []; q.books = {w: x.copy() for w, x in b.items()}; q.r = random.Random(seed); q.cr = random.Random(q.r.random()); q.g.rng = random.Random(q.r.random()); return q
+        q.g = g.clone(); q.g.__class__ = Paying; q.g.paid = []; q.g.who_is = q.who_is; q.books = {w: x.copy() for w, x in b.items()}; q.r = random.Random(seed); q.cr = random.Random(q.r.random()); q.g.rng = random.Random(q.r.random()); return q
 
     # ---- rule 1
     def gamble(self, eth):
@@ -137,30 +152,37 @@ class Everybody(Opponents):
         many = max(eth / mean, 2); k = max(2, min(MOST, round(many))); each = many / k       # that many people, as k wallets that stand for `each` of them
         self.regulars = [q for q in self.regulars if r.random() > QUITS]; back = [q for q in self.regulars if r.random() < STAYS]; r.shuffle(back); today = []; n = 0.0
         for q in back:
-            if n + q.n > many / 2: continue             # number 3: it's mostly different people from day to day
+            if n + q.n > many / 2: continue             # number 2: it's mostly different people from day to day
             today.append(q); n += q.n
         for _ in range(max(1, round((many - n) / each))):
-            q = self.new('g', each, T, size=r.lognormvariate(0, SIZES)); today.append(q); self.seen += each
+            q = self.person('g', each, T, size=r.lognormvariate(0, SIZES)); today.append(q); self.seen += each
             if r.random() < NEW: self.regulars.append(q)
         r.shuffle(today); cut = max(1, round(len(today) * BOXES)); price_ = price(L)
         for kind, some, money in (('box', today[:cut], eth * BOXES), ('tickets', today[cut:], eth * (1 - BOXES))):
-            unit = money / sum(q.n * q.size for q in some); orders = []; flip = refer = extra = 0.0
+            unit = money / sum(q.n * q.size for q in some); orders = []; flip = refer = extra = 0.0; late = self.late(money)
             for q in some:
                 one = unit * q.size; x = one * q.n; star = self.stars(q)
                 if kind == 'box':                       # the luckbox bonus fades between 10 and 40 ETH a person
-                    top = .90 + (TOP - .90) * min(q.played / FULL, 1); ret = top if top < 1 or one <= 10 else 1 + (top - 1) * (10 + min(one - 10, 10) * .75 + max(min(one - 20, 20), 0) * .25) / one
-                    f = x * ret * COIN; refer += x * self.kick(star); orders.append((q.id, x, ret, q.n))
+                    top = .90 + (TOP - .90) * min(q.played / FULL, 1); ret = top if top < 1 or one <= 10 or late == 1 else 1 + (top - 1) * (10 + min(one - 10, 10) * .75 + max(min(one - 20, 20), 0) * .25) / one
+                    f = x * ret * COIN * (1 + (LAST_DAY - 1) * late); refer += x * self.kick(star); orders.append((q.id, x, ret, q.n))
                 else:
                     big = one >= 10 * price_; f = x * (.15 if big else .10); refer += x * (.15 if big else .20); m = min(one * R.century_bonus(round(100 * star)), 20) * q.n if L % 100 == 0 else 0.0; extra += m; orders.append((q.id, x, m))
                 b.earn(q.id, x, f); flip += f
-            if kind == 'box': g.boxes = r, b, orders; g.box('gamblers', money, 1.0); g.boxes = None
+            if kind == 'box': self.order('gamblers', orders, money, late)
             else:
                 g.buy('gamblers', money, extra / money); l = g._ticket_level()
                 for i, x, m in orders: b.add(l, i, (x + m) / price(l))
-            self._paid('gamblers', money, flip); self.flips['smart money'] += refer; self.coin_in += refer; self.spread_refer(refer)
+            self.unreferred(refer * (1 - REFERRED)); refer *= REFERRED; self._paid('gamblers', money, flip); self.flips['smart money'] += refer; self.coin_in += refer; self.spread_refer(refer)
         for q in today: q.played += 1
+    def late(self, money):                              # on the last day: the share of these orders that fits into what's missing. The rest comes after the level is full
+        need = (self.g.target_wei() - self.g.N + 1) / ETH if self.g.last_day() else 0.0; return 0.0 if need <= 0 or money <= 0 else 1.0 if self.g.waits(money) else need / money
+    def order(self, group, orders, money, late):        # luckboxes, one roll each
+        g = self.g; parts = (1.0,) if late in (0, 1) else (late, 1 - late)
+        for k in parts: g.boxes = *self.who_is(group), [(i, x * k, ret, n) for i, x, ret, n in orders]; g.box(group, money * k, 1.0); g.boxes = None
     def spread_refer(self, flip):                       # who referred the gamblers: any smart player
-        b = self.books['smart money']; ps = self.smart or self.away; q = self.cr.choices(ps, [q.n for q in ps])[0]; b.flip[q.id] += flip / b.scale
+        b = self.books['smart money']; ps = self.smart or self.away
+        if not ps: return                               # nobody yet
+        q = self.cr.choices(ps, [q.n for q in ps])[0]; b.flip[q.id] += flip / b.scale
 
     # ---- rules 2 and 3
     def line(self):                                     # smart players with something left for this level, whoever gets the most for what they ask first. At x00 it's the highest rating
@@ -191,48 +213,68 @@ class Everybody(Opponents):
         if out: ids = {q.id for q in out}; self.away = [q for q in self.away if q.id not in ids]; self.moves += 1
         if n > 0 and not self.closed:
             n = math.ceil(n); k = min(5, n)
-            for j in range(k): out.append(self.new('s', n // k + (j < n % k), self.t, 1 + (most - 1) * (j + self.cr.random()) / k, due=True))
+            for j in range(k): out.append(self.person('s', n // k + (j < n % k), self.t, 1 + (most - 1) * (j + self.cr.random()) / k, due=True))
         self.smart += out; return out
     def open_boxes(self, orders):                       # [(player, ETH)]
         g, b = self.g, self.books['smart money']; money = sum(x for _, x in orders)
         if money <= 0: return
-        os = [(q.id, x, self.gives(q), max(q.n, 1)) for q, x in orders]; flip = 0.0
-        for q, x in orders: f = x * (self.gives(q) * COIN + self.kick(self.stars(q))); b.earn(q.id, x, f); flip += f
-        g.boxes = self.cr, b, os; g.box('smart money', money, 1.0); g.boxes = None; self._paid('smart money', money, flip); self.long += money
+        os = [(q.id, x, self.gives(q), max(q.n, 1)) for q, x in orders]; flip = 0.0; late = self.late(money)
+        for q, x in orders: f = x * (self.gives(q) * COIN * (1 + (LAST_DAY - 1) * late) + self.kick(self.stars(q))); b.earn(q.id, x, f); flip += f
+        self.order('smart money', os, money, late); self._paid('smart money', money, flip); self.long += money
     def give_passes(self, buyers, single=False):        # [(player, passes)]
-        g, b = self.g, self.books['smart money']; n = round(sum(k for _, k in buyers)); L = g._open_level()
+        g, b = self.g, self.books['smart money']; n = round(sum(k for _, k in buyers)); L = g._open_level(); pc = PC(g)
         if n < 1: return
         had = [g.tix[L + i]['smart money'] for i in range(100)]; f = self.flips['smart money']; self.passes('smart money', n, single=single); all_ = sum(k for _, k in buyers)
         if single:
-            for i in range(100): g.tix[L + i]['smart money'] -= n // 5 * .5      # everybody buys one, so nobody gets the sixth one free
-        for q, k in buyers: b.earn(q.id, 4.0 * n * k / all_, (self.flips['smart money'] - f) * k / all_)
+            for i in range(100): g.tix[L + i]['smart money'] -= n // 5 * TK(L + i)      # everybody buys one, so nobody gets the sixth one free
+        for q, k in buyers: b.earn(q.id, pc * n * k / all_, (self.flips['smart money'] - f) * k / all_)
         for i in range(100):
             d = g.tix[L + i]['smart money'] - had[i]
             for q, k in buyers: b.add(L + i, q.id, d * k / all_)
-    def invest(self):                                   # long bets, with up to 5% of all the ETH in the game a day
-        g = self.g; day = MONEY * (g.pot() - g.earned); step = day / 12; self.purse = min(self.purse + day, max(day, 20)); self.look(); ok = 1 - self.chance()      # what's left can wait for the next day, up to a pack of five passes
-        for _ in range(24):
+    def left(self):                                     # how much more they can bet today, so that the Degenesis boxes and the first passes that come with it still fit into the day's cap
+        return ((self.day_cap[7 - self.week] if self.week else float('inf')) / 1.25 - (self.spent['smart money'] - self.credited['smart money']) - PC(self.g) * (sum(q.n for q in self.smart if q.due) + 1)) / (1 + PC(self.g) / EACH)
+    def budget(self): g = self.g; return (self.money if g.target_wei() < R.TARGET_CAP else min(self.money, MONEY)) * (g.pot() - g.earned)      # rule 3: what comes in for long bets on one day
+    def week_bets(self):                                # Degenesis week: every purchase brings the same credit for boxes, so they take whatever makes the most, tickets, luckboxes or whale passes, until nothing is good enough or the day's cap is reached
+        self.look(); k = 1.0
+        while k > .02:
+            x = min(k * max(self.g.pot(), 50) / 6, self.left())
+            if x < .05: break
+            self.purse = self.left(); long = self.invest(x, True); ticket = self.tickets_make(x) / self.enough(); got = 0.0
+            if long >= max(ticket, 1): got = self.invest(x)
+            if not got and ticket >= 1: got = self.take_tickets(x)
+            if got < x / 2: k /= 2
+        self.purse = 0.0
+    def invest(self, one=None, ask_only=False):         # long bets, with up to 5% of all the ETH in the game a day. one: only one bet, of about this much ETH; ask_only: what the best one makes next to what they ask
+        g = self.g; pk = 5 * PC(g); day = self.budget(); step = min(day / 12, max(g.pot(), 50) / 6)
+        had = self.spent['smart money']
+        if one: day = 12 * one; step = one
+        else: self.purse = min(self.purse + day, max(day, pk))
+        self.look(); ok = 1 - self.chance(); self.behind[g.day] = self.gap      # what's left can wait for the next day, up to a pack of five passes
+        for _ in range(1 if one else 24):
             B, P = self.bets(step); self.per_ask = B; streak = price(g.sale()) * self.days[1] / EACH; now = [max(GROWING * x + .19 * self.coin, y) * ok - streak * max(1 - GROWING * x - .19 * self.coin, 0) for x, y in zip(B, P)]      # somebody new also has to pay for the daily luckbox
-            box = lambda q: (self.gives(q) * self.at(B, q.ask) + self.kick(self.stars(q)) * self.coin) * ok; pack = lambda q: self.at(P, q.ask) * ok if q.room >= EACH else 0.0; best = lambda q: max(box(q), pack(q))
+            add = self.box_adds(step, ok=ok); now = [x + add for x in now]
+            box = lambda q: (self.gives(q) * self.at(B, q.ask) + self.kick(self.stars(q)) * self.coin) * ok + add; pack = lambda q: self.at(P, q.ask) * ok + self.box_adds(max(step, pk), ok=ok) if q.room >= EACH else 0.0; best = lambda q: max(box(q), pack(q))
+            if ask_only: return max([now[0], *(best(q) for q in self.smart if q.room > 0)])
             if step > self.purse: step = self.purse
-            if step < day / 100: break
+            if step < min(day / 100, .5) and not one: break
             good = sorted((q for q in self.smart if q.room > 0 and best(q) >= 1), key=best, reverse=True); room = sum(q.room * q.n for q in good)
             if room < step and now[0] >= 1:             # they can't take it all. Is there enough in it for somebody new?
                 G = self.grid; most = G[-1] if now[-1] >= 1 else next(G[i] + (G[i + 1] - G[i]) * (now[i] - 1) / (now[i] - now[i + 1]) for i in range(4) if now[i] >= 1 > now[i + 1])
                 rest = step - room - sum(q.room * q.n for q in self.smart if q.room > 0 and q.ask <= most and best(q) < 1)      # those who wait until their own returns are good enough
-                if rest > 0: good += [q for q in self.newcomers(rest, most, lambda q: max(GROWING * self.at(B, q.ask) + .19 * self.coin, self.at(P, q.ask)) * ok) if best(q) >= 1]
+                if rest > 0: good += [q for q in self.newcomers(rest, most, lambda q: max(GROWING * self.at(B, q.ask) + .19 * self.coin, self.at(P, q.ask)) * ok + add) if best(q) >= 1]
             if not good: break
             if pack(good[0]) > box(good[0]):            # the best bet is a pack of whale passes
-                if self.purse < 20: break               # saves up for it
-                left = int(max(step, 20) / 20 + 1e-9); packs = []
+                if self.purse < pk: break               # saves up for it
+                left = int(max(step, pk) / pk + 1e-9); packs = []
                 for q in good:
                     if left and pack(q) >= max(box(q), 1): packs.append((q, min(q.n, left))); left -= packs[-1][1]
                 self.give_passes([(q, 5 * n) for q, n in packs])
-                for q, n in packs: self.purse -= 20 * n; self.spend(q, 20 * n, pack(q)); q.until = g.sale() + 100
+                for q, n in packs: self.purse -= pk * n; self.spend(q, pk * n, pack(q)); q.until = g.sale() + 100
             else:
                 some, _ = self.take(step, [q for q in good if box(q) >= max(pack(q), 1)]); x = sum(x for _, x in some); self.open_boxes(some); self.purse -= x
                 for q, x in some: self.spend(q, x, box(q))
             self.look()
+        return self.spent['smart money'] - had
     def more(self, who, eth, wallets=1):                # x00 bonus tickets for the next ETH: everybody has their own rating, and 10 ETH for the level
         if who != 'smart money' or self.g.sale() % 100 or eth <= 0 or not self.smart: return super().more(who, eth, wallets) if who != 'smart money' else 0.0
         some, rest = self.take(eth, self.line()); return (sum(x * R.century_bonus(round(100 * self.stars(q))) for q, x in some) + rest * R.century_bonus(115)) / eth
@@ -250,7 +292,7 @@ class Everybody(Opponents):
     def join(self):                                     # whoever is new gets a whale pass
         due = [q for q in self.smart if q.due]; n = sum(q.n for q in due)
         if n >= (1 if self.g._open_level() % 100 else 2) and self.g.jackpot is None and not self.g.full:
-            self.give_passes([(q, q.n) for q in due], single=True); self.purse -= 4 * n      # comes out of the 5% a day too
+            self.give_passes([(q, q.n) for q in due], single=True); self.purse -= PC(self.g) * n      # comes out of the 5% a day too
             for q in due: q.due = False; q.until = self.g.sale() + 100
     def leave(self, bets):                              # everything they bet on the last ten levels, with the daily luckbox and the levels they saved: if it's worth less than the APR they ask, they quit. They keep their tickets
         for q in self.smart: q.past = (q.past + (q.net + (q.quick * (self.paid_back / (1 + q.ask * self.days[1] / 365) - 1) if q.quick else 0.0),))[-10:]; q.net = q.quick = 0.0; q.room = min(q.room + EACH, EACH)
@@ -278,15 +320,16 @@ class Everybody(Opponents):
         return x * self.wallets()
 
     # ---- rule 5
-    def best(self, miss):                               # luckboxes for all of it: 10 ETH each, the best returns first, and somebody new for the rest
+    def best(self, miss, had=0.0):                      # luckboxes for all of it: 10 ETH each, the best returns first, and somebody new for the rest. had = what they've already bought that way
         out = []
         for q in sorted(self.smart, key=lambda q: q.since) + self.away:      # those who quit help too, because they still have tickets
-            x = min(EACH * q.n, miss); out.append((q, x)); miss -= x
+            k = min(EACH * q.n, had); had -= k; x = min(EACH * q.n - k, miss); miss -= x
+            if x > 0: out.append((q, x))
             if miss <= 1e-12: return out, 0.0
         return out, miss
-    def top_for(self, miss): some, rest = self.best(miss); return (sum(x * self.gives(q) for q, x in some) + START * rest) / miss
-    def save_with(self, miss):
-        some, rest = self.best(miss)
+    def top_for(self, miss, had=0.0): some, rest = self.best(miss, had); return (sum(x * self.gives(q) for q, x in some) + START * rest) / miss
+    def save_with(self, miss, had=0.0):
+        some, rest = self.best(miss, had)
         if rest > 0: more, rest = self.take(rest, self.newcomers(rest)) if not self.closed else ([], rest); some += more
         if rest > 0: n = sum(q.n for q, _ in some); some = [(q, x + rest * q.n / n) for q, x in some]      # only in tests without new players: everybody pays more than 10 ETH
         self.open_boxes(some)
@@ -315,8 +358,16 @@ class Everybody(Opponents):
     def close_level(self, L, tickets):
         super().close_level(L, tickets)
         for w, b in self.books.items():
-            b.held.pop(L, None); b.sum.pop(L, None); b.scale *= .8; most = max(b.flip.values(), default=0) * 1e-6; b.flip = defaultdict(float, {i: x * b.scale for i, x in b.flip.items() if x > most}); b.scale = 1.0
+            b.held.pop(L, None); b.sum.pop(L, None); b.scale *= keeps(L); most = max(b.flip.values(), default=0) * 1e-6; b.flip = defaultdict(float, {i: x * b.scale for i, x in b.flip.items() if x > most}); b.scale = 1.0
 
-def start(seed=0):
-    """Level 11 opens. Another seed is other luck."""
-    g, _ = R.first_ten(seed); return Everybody(g, seed)
+def start(seed=0, level=1, money=MONEY, degenesis=float('inf'), crowd=float('inf')):
+    """The day Degenesis opens, with nobody in the game yet. level=11: level 11 of a normal game opens instead (only for the spite bonus, where money, degenesis and crowd are set and you can't pick them). Another seed is other luck.
+    money: rule 3, the share of all the ETH in the game that smart money has for long bets each day. Pick any you like from .02 up. It stays the same for the whole game. (Once a target reaches the contracts' limit of 50 million ETH, it's .05 at most, or there soon wouldn't be enough ETH in the world.)
+    degenesis: rule 3, the most ETH smart money puts in on each of the seven days of Degenesis, for everything together: one number for all of them, or a list of seven, like [100, 200, 300, 400, 500, 600, 700]. No limit, or any you like from 100 ETH a day up. money only counts after that week.
+    crowd: rule 1, how fast gamblers can grow. Half of what they spend follows the target at once, the other half grows by at most this much a day. No limit, or any you like from .02 up. The doubling at x00 comes on top."""
+    assert level == 1 or (money, degenesis, crowd) == (MONEY, float('inf'), float('inf')), "the spite bonus has set behavior: leave out money, degenesis and crowd"
+    assert money >= .02, 'rule 3: at least 2% a day'
+    assert crowd >= .02, 'rule 1: gamblers can grow by at least 2% a day'
+    caps = list(degenesis) if isinstance(degenesis, (list, tuple)) else [degenesis] * 7
+    assert len(caps) == 7 and min(caps) >= 100, 'rule 3: at least 100 ETH a day in Degenesis, as one number or a list of seven'
+    g, _ = (R.launch if level == 1 else R.first_ten)(seed); p = Everybody(g, seed); p.money = money; p.day_cap = caps; p.crowd_grows = crowd; return p

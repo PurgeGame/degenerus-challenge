@@ -21,18 +21,18 @@ Degenerus is a gambling game on Ethereum. If one level ever goes 30 days without
 | File | What it is |
 |---|---|
 | [challenge.md](challenge.md) | The exact rules, the numbers with links to the contract code, and what was already tried |
-| [level-11.json.gz](level-11.json.gz) | The saved game: a private chain with the real contracts, on the day level 11 opened |
+| [launch.json.gz](launch.json.gz) | The saved game: a private chain with the real contracts, on the first day of Degenesis, before anybody has bought anything |
+| [level-11.json.gz](level-11.json.gz) | The same contracts on the day level 11 opened, only for the spite bonus |
 | [real_game.py](real_game.py) | Loads that game, buys for your player and moves on to the next day. It can call anything in the contracts |
 | [opponents.py](opponents.py), [rules.py](rules.py) | Everybody else: gamblers and smart money, each with their own wallet, by six simple rules. They play on the fast calculator |
 | [big_wins.py](big_wins.py) | One huge luckbox or card win at a time, with its real roll |
 | [judge.py](judge.py) | Checks if a kill counts, or if the script only missed a good bet |
 | [card_odds.py](card_odds.py) | How often each card win comes up, and what it pays |
-| [SaveTheLevel.sol](SaveTheLevel.sol) | The contract people use to save a level together |
 | [pool_rules.py](pool_rules.py) | A fast calculator with the contracts' pool rules |
 | [addresses.json](addresses.json) | Where each contract is on that private chain |
 | [paper.txt](paper.txt) | The game theory paper as plain text |
 
-The contracts themselves are in [degenerus-protocol](https://github.com/PurgeGame/degenerus-protocol/tree/26046c199d358783e15e82e2ed5e7884c46c9829/contracts), at the exact version used here.
+The contracts themselves are in [degenerus-protocol](https://github.com/PurgeGame/degenerus-protocol/tree/7543b1788bc60683ca20573fd19729df7a544fdc/contracts), at the exact version used here.
 
 ## Run it
 
@@ -45,7 +45,7 @@ python3
 
 ```python
 from opponents import start
-p = start(seed=1); g = p.g                  # level 11 opens
+p = start(seed=1, degenesis=100, money=0.05, crowd=0.1); g = p.g      # the first day of Degenesis. You pick all three: degenesis (rule 3) is 100 ETH a day or more (or seven numbers, one a day), money (rule 3) is 0.02 (2% a day) or more, and so is crowd, how fast gamblers can grow (rule 1)
 while not g.dead and g.sale() < 60:
     # your player's moves go here: p.buy('me', 5), p.box('me', 10), p.passes('me', 5) ...
     p.day()                                 # everybody else plays, then the day ends

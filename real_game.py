@@ -2,11 +2,12 @@
 Needs Python 3 and anvil (part of Foundry, https://getfoundry.sh). Nothing else to install.
 
     from real_game import Real
-    g = Real()                        # loads the saved game: level 11 has just opened
+    g = Real()                        # loads the saved game: the first day of Degenesis, nobody has bought anything. Real(11): level 11 of a normal game has just opened (only for the spite bonus)
     print(g.status())
     g.buy(g.me, 5)                    # 5 ETH of tickets for your player
     g.box(g.me, 2)                    # a luckbox of 2 ETH
     g.whale(g.me, 5)                  # five whale passes (a sixth comes free)
+    g.degenesis(g.me, g.credit(g.me)) # during Degenesis: boxes for all the credit you have, a quarter of what you've spent
     g.next_day()                      # the day's random number, jackpots, everything the contracts do
     w = g.wallet(1000)                # another wallet for your player, with 1,000 ETH
     s = g.snapshot(); g.revert(s)     # try something, then go back
@@ -15,7 +16,7 @@ Random numbers come from the seed, like Chainlink would send them: Real(seed='ab
 g.send(who, 'signature(uint256,...)', args, eth) calls anything else in the contracts."""
 import atexit, gzip, hashlib, http.client, json, os, shutil, signal, socket, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ETH = 10**18
-SEL = {"purchaseOrderFor(uint32,uint256,uint256,bytes32,uint8,bool)":"0x0049ad2f","purchaseWhalePass(uint32,uint256,bytes32)":"0x9e2dbae4","purchaseLazyPass(uint32,bytes32)":"0x0811f604","purchaseDegenesisBox(uint32,uint256)":"0x28c6ca52","redeemFlip(uint32,uint256)":"0x377a4803","claimWinnings(uint32,uint256)":"0x3046f499","betDegenerette(uint32,uint8,uint128,uint8,uint8)":"0x16c6bd96","mineRun(uint32)":"0x03431f36","fulfillRandomWords(uint256,uint256)":"0x90b356bd","lastRequestId()":"0xfc2a88c3","nextMinerAction()":"0x6ade4b77","currentDayView_g542950()":"0x000002ea","prizePoolTargetView()":"0xfea12770","nextPrizePoolView()":"0x849c258c","futurePrizePoolView()":"0xba5f711f","currentPrizePoolView()":"0x9a6a9109","yieldAccumulatorView()":"0x3a6eec6c","claimablePoolView()":"0xb9b1adcb","mintPrice()":"0x6817c76c","currentLvl()":"0x095e9593","jackpotPhase()":"0x9a0c6557","rngLocked()":"0x0f3b90b5","gameOverTimestamp()":"0x1133421d","livenessTriggered()":"0x72d98d96","degenesisCreditOf(address)":"0x464cbcf2","walletIdOf_g3120(address)":"0x00045daf","playerActivityScoreById(uint32)":"0xe869ad7d","afkingFundingOf(address)":"0x4bf2d128","balanceOf(address)":"0x70a08231","claimCoinflips(uint32,uint256)":"0x011cfdd7","playCoinflip(uint32,uint256)":"0x07d3289f","decimatorBurn(uint32,uint256,uint32)":"0x62eb3fdb","burn(uint256)":"0x42966c68","NoWork()":"0x5c78c46f","RngNotReady()":"0xbb3e844f","playCraps(uint32,uint32,uint16)":"0x2879e121","claimWhalePass(uint32)":"0x947219fc","claimableWinningsOf(address)":"0x282f19b8","spendDegenesis(uint32,bool,uint256,uint256,uint256)":"0x551708ad","subscribe(uint32,bool,uint8,uint256)":"0x4ee59ad5","previewClaimCoinflips(address)":"0x0e75a93e","decimatorActive()":"0x27078201","entriesOwedView(uint24,address)":"0x6a567760"}
+SEL = {"E()":"0x92bbf6e8","purchaseOrderFor(uint32,uint256,uint256,bytes32,uint8,bool)":"0x0049ad2f","purchaseWhalePass(uint32,uint256,bytes32)":"0x9e2dbae4","purchaseLazyPass(uint32,bytes32)":"0x0811f604","purchaseDegenesisBox(uint32,uint256)":"0x28c6ca52","redeemFlip(uint32,uint256)":"0x377a4803","claimWinnings(uint32,uint256)":"0x3046f499","betDegenerette(uint32,uint8,uint128,uint8,uint8)":"0x16c6bd96","mineRun(uint32)":"0x03431f36","fulfillRandomWords(uint256,uint256)":"0x90b356bd","lastRequestId()":"0xfc2a88c3","nextMinerAction()":"0x6ade4b77","currentDayView_g542950()":"0x000002ea","prizePoolTargetView()":"0xfea12770","nextPrizePoolView()":"0x849c258c","futurePrizePoolView()":"0xba5f711f","currentPrizePoolView()":"0x9a6a9109","yieldAccumulatorView()":"0x3a6eec6c","claimablePoolView()":"0xb9b1adcb","mintPrice()":"0x6817c76c","currentLvl()":"0x095e9593","jackpotPhase()":"0x9a0c6557","rngLocked()":"0x0f3b90b5","gameOverTimestamp()":"0x1133421d","livenessTriggered()":"0x72d98d96","degenesisCreditOf(address)":"0x464cbcf2","walletIdOf_g3120(address)":"0x00045daf","playerActivityScoreById(uint32)":"0xe869ad7d","afkingFundingOf(address)":"0x4bf2d128","balanceOf(address)":"0x70a08231","claimCoinflips(uint32,uint256)":"0x011cfdd7","playCoinflip(uint32,uint256)":"0x07d3289f","decimatorBurn(uint32,uint256,uint32)":"0x62eb3fdb","burn(uint256)":"0x42966c68","NoWork()":"0x5c78c46f","RngNotReady()":"0xbb3e844f","playCraps(uint32,uint32,uint16)":"0x2879e121","claimWhalePass(uint32)":"0x947219fc","claimableWinningsOf(address)":"0x282f19b8","spendDegenesis(uint32,bool,uint256,uint256,uint256)":"0x551708ad","subscribe(uint32,bool,uint8,uint256)":"0x4ee59ad5","previewClaimCoinflips(address)":"0x0e75a93e","decimatorActive()":"0x27078201","entriesOwedView(uint24,address)":"0x6a567760"}
 DAY0 = 82620                                   # the daily reset, 22:57 UTC
 
 class Reverted(Exception): pass
@@ -44,12 +45,12 @@ def enc(sig, args):                            # numbers, addresses, true/false,
     return SEL[sig] + head + tail
 
 class Real:
-    def __init__(self, state=None, seed='1', rpc=None, info=None):
+    def __init__(self, level=1, state=None, seed='1', rpc=None, info=None):
         self.p = self.con = None; self.url = rpc; self.info = info or json.load(open(HERE + '/addresses.json')); self.seed = str(seed); self.n = 0
         self.tmp = None
         if rpc is None:
             self.tmp = tempfile.mkdtemp(prefix='degenerus-'); f = self.tmp + '/state.json'
-            with gzip.open(state or HERE + '/level-11.json.gz', 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
+            with gzip.open(state or HERE + ('/launch.json.gz' if level == 1 else '/level-11.json.gz'), 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
             for attempt in range(8):                    # another port if this one was just taken
                 s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close(); rpc = 'http://127.0.0.1:%d' % port
                 self.p = subprocess.Popen(['anvil', '--host', '127.0.0.1', '--port', str(port), '--hardfork', 'osaka', '--timestamp', '86400', '--gas-limit', '30000000', '--code-size-limit', '65536', '--block-base-fee-per-gas', '0', '--disable-min-priority-fee',
@@ -67,7 +68,7 @@ class Real:
         self.url = rpc; self.game = self.info['GAME']; self.vrf = self.info['VRF']
         self.ts = int(self.rpc('eth_getBlockByNumber', 'latest', False)['timestamp'], 16); self.accounts = self.rpc('eth_accounts')
         self.me = self.accounts[-1]; self.rpc('anvil_setBalance', self.me, hex(100_000 * ETH)); self.keeper = self.accounts[0]; self.done = self.view('lastRequestId()', to=self.vrf); self.spent = {}
-        self.prize = self.info.get('prize', 0); self.owner = self.info['OWNER_GOVERNANCE']; self.rpc('anvil_impersonateAccount', self.owner)      # only for the spite bonus: owner calls the owner functions,
+        self.prize = self.info.get('prize', 0) if level != 1 else 0; self.owner = self.info['OWNER_GOVERNANCE']; self.rpc('anvil_impersonateAccount', self.owner)      # only for the spite bonus: owner calls the owner functions,
         self.creator = self.accounts[0]                     # and creator is the creator's own wallet, with all the vault's shares. Its test ETH isn't yours
     def close(self):
         if self.p: self.p.terminate(); self.p.wait(); self.p = None
@@ -132,8 +133,13 @@ class Real:
     def box(self, who, eth, count=1):          # up to 1,000 equal luckboxes for eth together, 0.01 to 2,000 ETH each
         u = int(round(eth * 1000 / count)); return self._order(who, 0, count & 127 | 3 << 7 | u << 9 | count >> 7 << 30, count * u * 10**15)
     def _order(self, who, q, box, cost): return self.send(who, 'purchaseOrderFor(uint32,uint256,uint256,bytes32,uint8,bool)', (0, q, box, 0, 0, 0), cost)
+    def steth(self, who, eth): return self.send(self.keeper, 'mint(address,uint256)', (who, round(eth * 10**9) * 10**9), to=self.info['STETH'])      # test stETH for a wallet
+    def save_steth(self, who, steth, eth=0):   # luckboxes paid with stETH, and ETH if you like. Only on a level's last day, and at most 0.25 ETH past what's missing
+        u = int(round((steth + eth) * 1000)); self.send(who, 'approve(address,uint256)', (self.game, 2**255), to=self.info['STETH'])
+        return self.send(who, 'saveLevelWithSteth(uint32,uint256,bytes32)', (0, 1 | 3 << 7 | u << 9, 0), eth)
     def whale(self, who, n=1): return self.send(who, 'purchaseWhalePass(uint32,uint256,bytes32)', (0, n, 0), n * (2.4 if self.sale() <= 4 else 4))
     def ten_level_pass(self, who, eth): return self.send(who, 'purchaseLazyPass(uint32,bytes32)', (0, 0), eth)
+    def credit(self, who): return self.view('degenesisCreditOf(address)', who) // 10**14 / 10**4      # ETH of Degenesis boxes this wallet may still buy
     def degenesis(self, who, eth): return self.send(who, 'purchaseDegenesisBox(uint32,uint256)', (0, round(eth * 10**4) * 10**14), eth)
     def flip(self, who):                       # FLIP this wallet can use: in the wallet plus won coin flips
         return self.view('balanceOf(address)', who, to=self.info['COIN']) + self.view('previewClaimCoinflips(address)', who, to=self.info['COINFLIP'])

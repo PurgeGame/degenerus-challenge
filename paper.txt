@@ -1920,7 +1920,7 @@ What the vault and sDGNRS both get:
 - A genesis deity pass: virtual entries in every jackpot draw but the terminal one, up to 2% of its symbol's bucket (how they work), so they grow with the game. It also comes with one ticket per level and a deity's Degen Rating. Its three daily boons are drawn automatically among ETH Degenerette bettors on its symbol
 - An afKing subscription that buys one luckbox a day from its claimable winnings, then its prepaid afKing balance
 - A one-time coinflip-seeded FLIP position (200,000 FLIP staked daily on game days 2 through 21, minted only as each day's flip survives)
-- Affiliate commissions from unaffiliated players, split 50/50 between the vault and sDGNRS holders (compensation for general marketing)
+- Affiliate commissions from unaffiliated players, split in equal thirds between the vault, sDGNRS holders and GNRUS (compensation for general marketing)
 - Any funds unclaimed 30 days after GAMEOVER (split in equal thirds with sDGNRS and GNRUS)
 
 The vault also receives 20% of DGNRS supply, the only liquid (transferable) DGNRS, released 5% at deployment and 0.5% per level until complete at level 30 (if the game ends before then, the rest is burned).
